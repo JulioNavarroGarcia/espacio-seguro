@@ -1,16 +1,40 @@
-<div class="tarjeta-cristal caja-cuestionario" id="contenedor-pregunta-test">
-    <span class="numero-paso" id="categoria-pregunta-test">Hipervigilancia digital</span>
-    <h2 class="titulo-pregunta-test" id="enunciado-pregunta-test"></h2>
-    <p class="ayuda-pregunta-test" id="ayuda-pregunta-test"></p>
+---
+import { ALERTAS } from "../data/ayuda";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Phone from "@lucide/astro/icons/phone";
+import HeartPulse from "@lucide/astro/icons/heart-pulse";
+---
 
-    <div class="lista-opciones-test" id="lista-opciones-test"></div>
+<form class="pregunta" id="form-pregunta" novalidate>
+    <fieldset class="pregunta-campo">
+        <legend class="pregunta-legend">
+            <span class="pregunta-cat"><span id="q-num">01</span> · <span id="q-cat"></span></span>
+            <span class="pregunta-texto" id="q-texto" tabindex="-1"></span>
+        </legend>
+        <p class="pregunta-ayuda" id="q-ayuda"></p>
+        <div class="opciones" id="q-opciones"></div>
+    </fieldset>
 
-    <div class="acciones-cuestionario">
-        <button type="button" class="boton-borde-oscuro boton-pequeno" id="btn-anterior-test" disabled>
-            Anterior
+    <div class="alerta alerta-riesgo" id="q-riesgo" hidden tabindex="-1">
+        <span class="alerta-icono"><HeartPulse size={22} stroke-width={1.7} aria-hidden="true" /></span>
+        <div>
+            <h3>Antes de seguir: ayuda inmediata</h3>
+            <p>{ALERTAS.riesgo}</p>
+            <div class="alerta-llamadas">
+                <a href="tel:113" class="boton boton-urgente"><Phone size={17} aria-hidden="true" /> Llamar al 113</a>
+                <a href="tel:106" class="boton boton-urgente-sec">SAMU 106</a>
+                <a href="tel:105" class="boton boton-urgente-sec">Policía 105</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="pregunta-nav">
+        <button type="button" class="boton boton-secundario" id="btn-anterior">
+            <ArrowLeft size={18} aria-hidden="true" /> Anterior
         </button>
-        <button type="button" class="boton-pastel boton-pequeno" id="btn-siguiente-test" disabled>
-            Siguiente
+        <button type="submit" class="boton boton-primario" id="btn-siguiente" disabled>
+            <span id="btn-siguiente-texto">Siguiente</span> <ArrowRight size={18} aria-hidden="true" />
         </button>
     </div>
-</div>
+</form>

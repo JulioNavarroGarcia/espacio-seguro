@@ -1,293 +1,131 @@
-<div class="cal-espacio-bloque">
-    <div class="campo-formulario">
-        <label>Selecciona una fecha</label>
-        <div class="cal-espacio-caja">
-            <div class="cal-espacio-header">
-                <button type="button" class="cal-espacio-nav" id="btn-mes-anterior" aria-label="Mes anterior">&lsaquo;</button>
-                <strong class="cal-espacio-mes" id="etiqueta-mes-calendario"></strong>
-                <button type="button" class="cal-espacio-nav" id="btn-mes-siguiente" aria-label="Mes siguiente">&rsaquo;</button>
-            </div>
+---
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+const horas = ["8:00 a. m.", "10:00 a. m.", "12:00 p. m.", "3:00 p. m.", "5:00 p. m.", "7:00 p. m."];
+---
 
-            <div class="cal-espacio-semana">
-                <span>Lu</span>
-                <span>Ma</span>
-                <span>Mi</span>
-                <span>Ju</span>
-                <span>Vi</span>
-                <span>Sá</span>
-                <span>Do</span>
+<div class="cal-bloque">
+    <div class="campo">
+        <span class="campo-label" id="cal-label">Elige una fecha</span>
+        <div class="cal" aria-labelledby="cal-label">
+            <div class="cal-cabeza">
+                <button type="button" class="boton-icono" id="cal-ant" aria-label="Mes anterior">
+                    <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <strong class="cal-mes" id="cal-mes" aria-live="polite"></strong>
+                <button type="button" class="boton-icono" id="cal-sig" aria-label="Mes siguiente">
+                    <ChevronRight size={20} aria-hidden="true" />
+                </button>
             </div>
-
-            <div class="cal-espacio-dias" id="grilla-dias-calendario"></div>
+            <div class="cal-semana" aria-hidden="true">
+                <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+            </div>
+            <div class="cal-dias" id="cal-dias"></div>
         </div>
     </div>
 
-    <div class="campo-formulario">
-        <label>Horas disponibles</label>
-        <div class="cal-espacio-horas" id="lista-horarios-agenda">
-            <button type="button" class="cal-espacio-hora" data-horario="8:00 AM">8:00 AM</button>
-            <button type="button" class="cal-espacio-hora" data-horario="10:00 AM">10:00 AM</button>
-            <button type="button" class="cal-espacio-hora" data-horario="12:00 PM">12:00 PM</button>
-            <button type="button" class="cal-espacio-hora" data-horario="3:00 PM">3:00 PM</button>
-            <button type="button" class="cal-espacio-hora" data-horario="5:00 PM">5:00 PM</button>
-            <button type="button" class="cal-espacio-hora" data-horario="7:00 PM">7:00 PM</button>
+    <div class="campo">
+        <span class="campo-label" id="horas-label">Horas disponibles <span class="opcional">· Hora de Perú (UTC-5)</span></span>
+        <div class="cal-horas" role="group" aria-labelledby="horas-label">
+            {horas.map((h) => (
+                <button type="button" class="cal-hora" data-hora={h} aria-pressed="false">{h}</button>
+            ))}
         </div>
     </div>
 
-    <input type="hidden" id="fecha-seleccionada-input" value="" />
-    <input type="hidden" id="hora-seleccionada-input" value="" />
+    <input type="hidden" id="fecha-agenda" value="" />
+    <input type="hidden" id="hora-agenda" value="" />
 </div>
 
-<style is:global>
-    .cal-espacio-bloque {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-        margin-top: 18px;
+<script>
+    const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const etiquetaMes = document.getElementById("cal-mes")!;
+    const grilla = document.getElementById("cal-dias")!;
+    const inputFecha = document.getElementById("fecha-agenda") as HTMLInputElement;
+    const inputHora = document.getElementById("hora-agenda") as HTMLInputElement;
+    const botonesHora = document.querySelectorAll<HTMLButtonElement>(".cal-hora");
+    const btnAnt = document.getElementById("cal-ant") as HTMLButtonElement;
+
+    const hoy = new Date();
+    const hoyInicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    let mesVisible = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    let elegida = "";
+
+    const iso = (a: number, m: number, d: number) => `${a}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+    function limpiarError() {
+        document.getElementById("error-agenda")?.setAttribute("hidden", "");
     }
 
-    .cal-espacio-caja {
-        background: #ffffff;
-        border: 1px solid #e6d7ce;
-        border-radius: 18px;
-        padding: 18px;
-        max-width: 420px;
-        width: 100%;
-    }
-
-    .cal-espacio-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 14px;
-    }
-
-    .cal-espacio-mes {
-        font-size: 1rem;
-        color: #3a2d28;
-        text-transform: capitalize;
-    }
-
-    .cal-espacio-nav {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        border: 1px solid #d7c3b8;
-        background: #fffaf7;
-        color: #3a2d28;
-        font-size: 1.2rem;
-        line-height: 1;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .cal-espacio-nav:hover {
-        background: #f3e4dc;
-        border-color: #b56c57;
-    }
-
-    .cal-espacio-semana {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 6px;
-        text-align: center;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: #8b7469;
-        margin-bottom: 8px;
-    }
-
-    .cal-espacio-dias {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 6px;
-    }
-
-    .cal-espacio-dia {
-        height: 38px;
-        border-radius: 10px;
-        border: 1px solid transparent;
-        background: transparent;
-        color: #3a2d28;
-        font-size: 0.92rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.18s ease;
-    }
-
-    .cal-espacio-dia:hover:not(:disabled) {
-        background: #f5e7e0;
-        border-color: #d8b5a6;
-    }
-
-    .cal-espacio-dia.es-hoy {
-        border-color: #b56c57;
-        font-weight: 700;
-    }
-
-    .cal-espacio-dia.activo {
-        background: #b56c57;
-        color: #ffffff;
-        border-color: #b56c57;
-        font-weight: 700;
-    }
-
-    .cal-espacio-dia:disabled {
-        color: #cabbb2;
-        cursor: not-allowed;
-        opacity: 0.55;
-    }
-
-    .cal-espacio-horas {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-        max-width: 420px;
-        width: 100%;
-    }
-
-    .cal-espacio-hora {
-        padding: 10px 12px;
-        border-radius: 999px;
-        border: 1px solid #e2cfc5;
-        background: #ffffff;
-        color: #3a2d28;
-        font-size: 0.92rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.18s ease;
-    }
-
-    .cal-espacio-hora:hover {
-        background: #f5e7e0;
-        border-color: #b56c57;
-    }
-
-    .cal-espacio-hora.activo {
-        background: #b56c57;
-        color: #ffffff;
-        border-color: #b56c57;
-        font-weight: 600;
-    }
-</style>
-
-<script is:inline>
-    (function () {
-        function iniciarCalendarioAgenda() {
-            const etiquetaMes = document.getElementById("etiqueta-mes-calendario");
-            const grillaDias = document.getElementById("grilla-dias-calendario");
-            const btnAnterior = document.getElementById("btn-mes-anterior");
-            const btnSiguiente = document.getElementById("btn-mes-siguiente");
-            const inputFecha = document.getElementById("fecha-seleccionada-input");
-            const inputHora = document.getElementById("hora-seleccionada-input");
-            const botonesHora = document.querySelectorAll(".cal-espacio-hora");
-
-            if (!etiquetaMes || !grillaDias || grillaDias.dataset.iniciado === "true") return;
-            grillaDias.dataset.iniciado = "true";
-
-            const meses = [
-                "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-                "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-            ];
-
-            const hoy = new Date();
-            const hoyInicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-            let mesVisible = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-            let fechaElegidaISO = "";
-
-            function aISO(anio, mesIdx, dia) {
-                return anio + "-" + String(mesIdx + 1).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
+    function render() {
+        const a = mesVisible.getFullYear();
+        const m = mesVisible.getMonth();
+        etiquetaMes.textContent = `${meses[m]} ${a}`;
+        btnAnt.disabled = a === hoy.getFullYear() && m === hoy.getMonth();
+        const offset = (new Date(a, m, 1).getDay() + 6) % 7;
+        const dias = new Date(a, m + 1, 0).getDate();
+        const hoyIso = iso(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+        grilla.innerHTML = "";
+        for (let i = 0; i < offset; i++) grilla.appendChild(document.createElement("span"));
+        for (let d = 1; d <= dias; d++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "cal-dia";
+            b.textContent = String(d);
+            const fecha = new Date(a, m, d);
+            const id = iso(a, m, d);
+            b.setAttribute("aria-label", `${d} de ${meses[m]} de ${a}`);
+            if (id === hoyIso) b.classList.add("es-hoy");
+            if (id === elegida) {
+                b.classList.add("activo");
+                b.setAttribute("aria-pressed", "true");
             }
-
-            function render() {
-                const anio = mesVisible.getFullYear();
-                const mesIdx = mesVisible.getMonth();
-                etiquetaMes.textContent = meses[mesIdx] + " " + anio;
-
-                const primerDia = (new Date(anio, mesIdx, 1).getDay() + 6) % 7;
-                const diasEnMes = new Date(anio, mesIdx + 1, 0).getDate();
-                const hoyISO = aISO(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-
-                grillaDias.innerHTML = "";
-
-                for (let i = 0; i < primerDia; i++) {
-                    grillaDias.appendChild(document.createElement("span"));
-                }
-
-                for (let dia = 1; dia <= diasEnMes; dia++) {
-                    const btn = document.createElement("button");
-                    btn.type = "button";
-                    btn.className = "cal-espacio-dia";
-                    btn.textContent = String(dia);
-
-                    const fechaObj = new Date(anio, mesIdx, dia);
-                    const iso = aISO(anio, mesIdx, dia);
-
-                    if (iso === hoyISO) btn.classList.add("es-hoy");
-                    if (iso === fechaElegidaISO) btn.classList.add("activo");
-
-                    if (fechaObj < hoyInicio) {
-                        btn.disabled = true;
-                    } else {
-                        btn.addEventListener("click", function () {
-                            fechaElegidaISO = iso;
-                            if (inputFecha) {
-                                inputFecha.value = dia + " de " + meses[mesIdx] + " " + anio;
-                            }
-                            const errorMsg = document.getElementById("error-formulario-agenda");
-                            if (errorMsg) errorMsg.classList.add("oculto");
-                            render();
-                        });
-                    }
-
-                    grillaDias.appendChild(btn);
-                }
-            }
-
-            if (btnAnterior) {
-                btnAnterior.addEventListener("click", function () {
-                    mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() - 1, 1);
+            if (fecha < hoyInicio) b.disabled = true;
+            else
+                b.addEventListener("click", () => {
+                    elegida = id;
+                    inputFecha.value = `${d} de ${meses[m]} de ${a}`;
+                    limpiarError();
                     render();
+                    (grilla.querySelector(".cal-dia.activo") as HTMLButtonElement | null)?.focus();
                 });
-            }
+            grilla.appendChild(b);
+        }
+    }
 
-            if (btnSiguiente) {
-                btnSiguiente.addEventListener("click", function () {
-                    mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 1);
-                    render();
-                });
-            }
+    btnAnt.addEventListener("click", () => {
+        mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() - 1, 1);
+        render();
+    });
+    document.getElementById("cal-sig")?.addEventListener("click", () => {
+        mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 1);
+        render();
+    });
 
-            botonesHora.forEach(function (btn) {
-                btn.addEventListener("click", function () {
-                    botonesHora.forEach(function (b) { b.classList.remove("activo"); });
-                    btn.classList.add("activo");
-                    if (inputHora) inputHora.value = btn.getAttribute("data-horario") || "";
-                    const errorMsg = document.getElementById("error-formulario-agenda");
-                    if (errorMsg) errorMsg.classList.add("oculto");
-                });
+    botonesHora.forEach((b) =>
+        b.addEventListener("click", () => {
+            botonesHora.forEach((x) => {
+                x.classList.remove("activo");
+                x.setAttribute("aria-pressed", "false");
             });
+            b.classList.add("activo");
+            b.setAttribute("aria-pressed", "true");
+            inputHora.value = b.dataset.hora || "";
+            limpiarError();
+        })
+    );
 
-            window.resetearCalendarioAgenda = function () {
-                fechaElegidaISO = "";
-                mesVisible = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-                if (inputFecha) inputFecha.value = "";
-                if (inputHora) inputHora.value = "";
-                botonesHora.forEach(function (b) { b.classList.remove("activo"); });
-                render();
-            };
+    (window as any).resetearCalendarioAgenda = () => {
+        elegida = "";
+        mesVisible = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+        inputFecha.value = "";
+        inputHora.value = "";
+        botonesHora.forEach((x) => {
+            x.classList.remove("activo");
+            x.setAttribute("aria-pressed", "false");
+        });
+        render();
+    };
 
-            render();
-        }
-
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", iniciarCalendarioAgenda);
-        } else {
-            iniciarCalendarioAgenda();
-        }
-        document.addEventListener("astro:page-load", iniciarCalendarioAgenda);
-    })();
+    render();
 </script>

@@ -1,65 +1,165 @@
 ---
-import LayoutBase from '../layouts/LayoutBase.astro';
+import LayoutBase from "../layouts/LayoutBase.astro";
+import Ilustracion from "../components/Ilustracion.astro";
+import FranjaAyuda from "../components/FranjaAyuda.astro";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import EyeOff from "@lucide/astro/icons/eye-off";
+import Clock from "@lucide/astro/icons/clock";
+import School from "@lucide/astro/icons/school";
+import Camera from "@lucide/astro/icons/camera";
+import Ban from "@lucide/astro/icons/ban";
+import Users from "@lucide/astro/icons/users";
+import Flag from "@lucide/astro/icons/flag";
+
+const titulo1 = "Detrás de la pantalla,".split(" ");
+
+const formas = [
+  { t: "Insultos y burlas", d: "Mensajes, comentarios o audios para humillarte." },
+  { t: "Rumores y memes", d: "Stickers, fotos editadas o chismes que circulan para ridiculizarte." },
+  { t: "Exclusión", d: "Sacarte a propósito del chat del salón, de un grupo o de una partida." },
+  { t: "Fotos o videos sin permiso", d: "Capturas o grabaciones tuyas compartidas para molestarte." },
+  { t: "Suplantación de cuenta", d: "Entrar a tu cuenta o crear un perfil falso haciéndose pasar por ti." },
+  { t: "Amenazas y presión íntima", d: "Amenazarte, o presionarte para enviar fotos o videos íntimos." },
+];
+
+const pasos = [
+  {
+    n: "01",
+    t: "Autoevaluación orientativa",
+    d: "12 preguntas sobre lo que te ha pasado en línea y cómo te afecta. Anónimo: no pedimos tu nombre y tus respuestas no se guardan ni se envían. Antes de empezar verás un consentimiento (18+) o asentimiento (12 a 17).",
+    href: "/test",
+    cta: "Hacer la autoevaluación",
+  },
+  {
+    n: "02",
+    t: "Orientación psicológica en línea (simulación académica)",
+    d: "Un prototipo de cómo sería pedir una sesión con un profesional. Es una simulación del curso: no se envía ninguna solicitud y nadie te va a contactar.",
+    href: "/agenda",
+    cta: "Ver la simulación",
+  },
+  {
+    n: "03",
+    t: "Líneas de ayuda reales",
+    d: "Salud mental, violencia, acoso escolar, emergencias y ciberdelitos. Teléfonos y canales oficiales del Perú, gratuitos.",
+    href: "/ayuda",
+    cta: "Ver las líneas",
+  },
+];
+
+const acciones = [
+  { icono: Camera, t: "Guarda pruebas", d: "Toma capturas con fecha, hora y nombre del perfil antes de bloquear." },
+  { icono: Ban, t: "Bloquea y reporta", d: "Usa las opciones de bloqueo y reporte de la app o el juego." },
+  { icono: Users, t: "Cuéntale a alguien", d: "Un adulto de confianza: familia, tutor/a o psicólogo/a del colegio." },
+  { icono: Flag, t: "Reporta o denuncia", d: "En SíseVe si ocurre en el colegio; en una comisaría si hay amenazas o fotos íntimas." },
+];
 ---
 
-<LayoutBase titulo="Espacio Seguro | Bienestar Digital y Telepsicología">
-
-    <section id="inicio" class="seccion-principal" style="background-image: url('https://img.freepik.com/free-photo/cozy-aesthetic-workspace-with-laptop-plants-warm-light_23-2152033088.jpg?semt=ais_hybrid&w=740&q=80');">
-        <div class="capa-calida"></div>
-        <div class="contenido-principal">
-            <div class="etiqueta-cristal">Bienestar digital</div>
-            <h1 class="titulo-gigante">Detrás de la pantalla,<br>hay emociones reales.</h1>
-            <p class="parrafo-principal">
-                El ciberacoso desgasta tu tranquilidad, pero no tienes que procesarlo en soledad.
-                Tómate un respiro, evalúa cómo te sientes hoy y conecta con nuestro servicio de teleatención segura.
-            </p>
-            <div class="caja-botones">
-                <a href="#seccion-test" class="boton-pastel">Iniciar Evaluación Anónima</a>
-                <a href="#seccion-agenda" class="boton-cristal">Ir a Recepción Virtual</a>
+<LayoutBase titulo="Espacio Seguro | Ciberacoso y bienestar digital">
+    <section class="hero">
+        <div class="contenedor hero-grid">
+            <div class="hero-texto">
+                <p class="etiqueta hero-entra" style="--d:0">Proyecto académico UTP · Bienestar digital</p>
+                <h1 class="hero-titulo">
+                    {titulo1.map((p, i) => (
+                        <Fragment><span class="palabra"><span style={`--d:${i}`}>{p}</span></span>{" "}</Fragment>
+                    ))}
+                    <span class="palabra"><em style="--d:3">hay emociones</em></span>{" "}
+                    <span class="palabra"><em style="--d:4">reales.</em></span>
+                </h1>
+                <p class="hero-intro hero-entra" style="--d:5">
+                    El ciberacoso desgasta tu tranquilidad, pero no tienes que procesarlo en soledad. Tómate un
+                    respiro, mira cómo te sientes hoy y descubre dónde pedir ayuda.
+                </p>
+                <div class="hero-acciones hero-entra" style="--d:6">
+                    <a href="/test" class="boton boton-primario">
+                        Hacer la autoevaluación <ArrowRight size={18} aria-hidden="true" />
+                    </a>
+                    <a href="/ayuda" class="boton boton-secundario">Ver líneas de ayuda</a>
+                </div>
+                <ul class="hero-garantias hero-entra" style="--d:7" role="list">
+                    <li><EyeOff size={18} stroke-width={1.7} aria-hidden="true" /><span><strong>Anónimo:</strong> no pedimos tu nombre y tus respuestas no se guardan ni se envían.</span></li>
+                    <li><Clock size={18} stroke-width={1.7} aria-hidden="true" /><span>12 preguntas, unos 3 a 5 minutos.</span></li>
+                    <li><School size={18} stroke-width={1.7} aria-hidden="true" /><span>Proyecto universitario; no reemplaza la atención profesional.</span></li>
+                </ul>
+            </div>
+            <div class="hero-ilustracion hero-entra" style="--d:3">
+                <Ilustracion />
             </div>
         </div>
     </section>
 
-    <main id="recorrido" class="seccion-recorrido">
-
-        <section id="seccion-test" class="franja-paso">
-            <div class="contenedor fila-zigzag animar-scroll">
-                <div class="columna-texto tarjeta-cristal">
-                    <span class="numero-paso">Paso 01 — Triaje Digital</span>
-                    <h3>Evaluación anónima y sin juicios</h3>
-                    <p>
-                        Muchas veces normalizamos la ansiedad que nos produce revisar el teléfono o el miedo a expresarnos en redes.
-                        Nuestro cuestionario interactivo te permite identificar indicadores de estrés digital y ciberacoso de forma <strong>100% confidencial</strong>, sin pedirte nombres ni registros previos.
-                    </p>
-                    <a href="/test" class="boton-pastel">Realizar autoevaluación</a>
-                </div>
-                <div class="columna-imagen">
-                    <div class="marco-ilustracion">
-                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9KiI0itZrJVXent8YkK5lqTW8EQLbKPi_Gz9-m0HtbQ&s=10" alt="Evaluación digital anónima" class="imagen-paso" />
-                    </div>
-                </div>
+    <section class="seccion" aria-labelledby="que-es">
+        <div class="contenedor">
+            <div class="seccion-cabeza" data-reveal>
+                <p class="etiqueta">Qué es el ciberacoso</p>
+                <h2 id="que-es">Cuando alguien usa la pantalla <em>para hacerte daño.</em></h2>
+                <p class="seccion-intro">
+                    Pasa en chats, redes sociales y juegos en línea, y suele repetirse. Puede tomar muchas formas.
+                    Ninguna es "solo una broma" si te hace sentir mal, y ninguna es tu culpa.
+                </p>
             </div>
-        </section>
+            <ol class="formas" role="list">
+                {formas.map((f, i) => (
+                    <li class="forma" data-reveal style={`--retraso:${(i % 3) * 80}ms`}>
+                        <span class="num">{String(i + 1).padStart(2, "0")}</span>
+                        <h3>{f.t}</h3>
+                        <p>{f.d}</p>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    </section>
 
-        <section id="seccion-agenda" class="franja-paso franja-color-arena">
-            <div class="contenedor fila-zigzag fila-invertida animar-scroll">
-                <div class="columna-texto texto-libre">
-                    <span class="numero-paso">Paso 02 — Telepsicología</span>
-                    <h3>Acompañamiento clínico especializado</h3>
-                    <p>
-                        Si sientes que la situación te sobrepasa, habilitamos nuestro módulo de admisión clínica y reserva de citas.
-                        Conecta desde casa mediante sesiones de <strong>teleatención psicológica privada</strong>, bajo consentimiento informado y con un enfoque centrado en reconstruir tu bienestar y autoestima.
-                    </p>
-                    <a href="/agenda" class="boton-borde-oscuro">Agendar sesión virtual</a>
-                </div>
-                <div class="columna-imagen">
-                    <div class="marco-ilustracion">
-                        <img src="https://img.freepik.com/premium-vector/girl-with-headphones-sitting-armchair-with-eyes-closed-enjoying-music_851674-88277.jpg?semt=ais_hybrid&w=740&q=80" alt="Sesión de telepsicología con audífonos" class="imagen-paso" />
-                    </div>
-                </div>
+    <section class="seccion seccion-arena" aria-labelledby="como-funciona">
+        <div class="contenedor">
+            <div class="seccion-cabeza" data-reveal>
+                <p class="etiqueta">Cómo funciona este espacio</p>
+                <h2 id="como-funciona">Tres caminos, <em>a tu ritmo.</em></h2>
             </div>
-        </section>
+            <div class="pasos">
+                {pasos.map((p, i) => (
+                    <article class="paso" data-reveal style={`--retraso:${i * 90}ms`}>
+                        <span class="paso-num" aria-hidden="true">{p.n}</span>
+                        <div class="paso-cuerpo">
+                            <h3>{p.t}</h3>
+                            <p>{p.d}</p>
+                            <a href={p.href} class="enlace-flecha">
+                                {p.cta} <ArrowRight size={18} aria-hidden="true" />
+                            </a>
+                        </div>
+                    </article>
+                ))}
+            </div>
+        </div>
+    </section>
 
-    </main>
+    <section class="seccion" aria-labelledby="si-te-pasa">
+        <div class="contenedor">
+            <div class="seccion-cabeza" data-reveal>
+                <p class="etiqueta">Si te está pasando</p>
+                <h2 id="si-te-pasa">Cuatro pasos que <em>sí ayudan.</em></h2>
+            </div>
+            <div class="ruta-wrap" data-reveal>
+            <span class="ruta-linea" aria-hidden="true"><span></span></span>
+            <ol class="ruta" role="list">
+                {acciones.map((a, i) => {
+                    const Icono = a.icono;
+                    return (
+                        <li class="ruta-paso" data-reveal style={`--retraso:${i * 110}ms`}>
+                            <span class="ruta-icono"><Icono size={22} stroke-width={1.6} aria-hidden="true" /></span>
+                            <h3><span class="sr-only">Paso {i + 1}: </span>{a.t}</h3>
+                            <p>{a.d}</p>
+                        </li>
+                    );
+                })}
+            </ol>
+            </div>
+            <p class="nota-proyecto" data-reveal>
+                <School size={18} stroke-width={1.7} aria-hidden="true" />
+                Proyecto universitario; no reemplaza la atención profesional.
+            </p>
+        </div>
+    </section>
 
+    <FranjaAyuda />
 </LayoutBase>

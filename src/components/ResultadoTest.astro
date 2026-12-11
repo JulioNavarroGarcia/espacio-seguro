@@ -1,19 +1,90 @@
-<div class="tarjeta-cristal caja-resultado-test oculto" id="contenedor-resultado-test">
-    <span class="numero-paso" id="nivel-resultado-test">Orientación de bienestar</span>
-    <h2 class="titulo-resultado-test" id="titulo-resultado-test"></h2>
-    <p class="descripcion-resultado-test" id="descripcion-resultado-test"></p>
+---
+import LineasAyuda from "./LineasAyuda.astro";
+import { ALERTAS } from "../data/ayuda";
+import { NIVELES } from "../data/test";
+import Phone from "@lucide/astro/icons/phone";
+import HeartPulse from "@lucide/astro/icons/heart-pulse";
+import Scale from "@lucide/astro/icons/scale";
+import HandHeart from "@lucide/astro/icons/hand-heart";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
 
-    <div class="pauta-contencion-box">
-        <h3>Pauta sugerida de regulación</h3>
-        <p id="pauta-resultado-test"></p>
+const orden = ["bajo", "moderado", "alto"] as const;
+---
+
+<div class="resultado">
+    <h2 class="sr-only" id="r-encabezado" tabindex="-1">Tu resultado orientativo</h2>
+
+    <div class="alerta alerta-riesgo" id="r-riesgo" hidden>
+        <span class="alerta-icono"><HeartPulse size={22} stroke-width={1.7} aria-hidden="true" /></span>
+        <div>
+            <h3>Ayuda inmediata</h3>
+            <p>{ALERTAS.riesgo}</p>
+            <div class="alerta-llamadas">
+                <a href="tel:113" class="boton boton-urgente"><Phone size={17} aria-hidden="true" /> Llamar al 113</a>
+                <a href="tel:106" class="boton boton-urgente-sec">SAMU 106</a>
+                <a href="tel:105" class="boton boton-urgente-sec">Policía 105</a>
+            </div>
+        </div>
     </div>
 
-    <p class="nota-etica-test">
-        Este cuestionario es una herramienta orientativa de autoevaluación anónima y no sustituye una evaluación psicológica profesional.
+    <div class="alerta alerta-aviso" id="r-amenaza" hidden>
+        <span class="alerta-icono"><Scale size={22} stroke-width={1.7} aria-hidden="true" /></span>
+        <div>
+            <h3>Sobre las amenazas o el contenido íntimo</h3>
+            <p>{ALERTAS.amenaza}</p>
+        </div>
+    </div>
+
+    <div class="alerta alerta-destacada" id="r-alto" hidden>
+        <span class="alerta-icono"><HandHeart size={22} stroke-width={1.7} aria-hidden="true" /></span>
+        <div>
+            <p>{ALERTAS.alto}</p>
+        </div>
+    </div>
+
+    <article class="resultado-card">
+        <p class="resultado-rotulo">Resultado orientativo, no es un diagnóstico</p>
+
+        <div class="escala" aria-hidden="true">
+            {orden.map((k) => (
+                <div class="escala-tramo" data-tramo={k}>
+                    <span class="escala-barra"></span>
+                    <span class="escala-nombre">{NIVELES[k].etiqueta}</span>
+                    <span class="escala-rango">{NIVELES[k].rango}</span>
+                </div>
+            ))}
+        </div>
+
+        <p class="resultado-nivel">
+            Nivel orientativo: <strong id="r-nivel">—</strong>
+            <span class="resultado-puntaje">· Puntaje <span id="r-puntaje">0</span> de 33</span>
+        </p>
+        <h3 class="resultado-titulo" id="r-titulo"></h3>
+        <p class="resultado-desc" id="r-desc"></p>
+
+        <div class="resultado-pauta">
+            <p class="etiqueta">Qué puedes hacer</p>
+            <p id="r-pauta"></p>
+        </div>
+    </article>
+
+    <div id="r-lineas-completa" hidden>
+        <LineasAyuda variante="completa" titulo="Líneas de ayuda" />
+    </div>
+    <div id="r-lineas-compacta" hidden>
+        <LineasAyuda variante="compacta" titulo="Líneas de ayuda" />
+    </div>
+
+    <p class="resultado-privacidad">
+        Tus respuestas no se guardaron ni se enviaron. Se borran al cerrar o recargar esta página. Si usas un equipo
+        compartido, cierra la pestaña al terminar.
     </p>
 
-    <div class="caja-botones">
-        <a href="/agenda" class="boton-pastel">Ir a recepción y cita</a>
-        <button type="button" class="boton-borde-oscuro" id="btn-reiniciar-test">Repetir evaluación</button>
+    <div class="resultado-acciones">
+        <a href="/agenda" class="boton boton-primario">
+            Solicitar orientación (simulación) <ArrowRight size={18} aria-hidden="true" />
+        </a>
+        <button type="button" class="boton boton-secundario" id="btn-repetir">Repetir la autoevaluación</button>
+        <button type="button" class="boton-texto" data-salir>Salir</button>
     </div>
 </div>

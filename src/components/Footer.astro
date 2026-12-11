@@ -1,29 +1,55 @@
-<footer class="pie-pagina">
-    <div class="contenedor contenedor-pie">
-        <div class="info-empresa">
-            <div class="logo-pie">
-                <span class="punto-pastel"></span> Espacio<strong>Seguro</strong>
-            </div>
-            <h4>Hecho por BySofto</h4>
-            <p>
-                Portafolio:
-                <a
-                    href="https://bysofto.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style="color: inherit; text-decoration: underline;"
-                >
-                    bysofto.com
-                </a>
+---
+import Logo from "./Logo.astro";
+import LineasAyuda from "./LineasAyuda.astro";
+import { CONTACTO_EQUIPO, PROYECTO } from "../data/ayuda";
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+    <div class="contenedor">
+        <div class="pie-frase">
+            <p class="pie-cita">
+                Lo que pasa en la pantalla <em>también cuenta.</em>
+                <span>Y pedir ayuda no es exagerar.</span>
             </p>
-            <p>Innovación en Ciberseguridad, Privacidad y Bienestar Digital.</p>
-            <p class="etiqueta-utp">Proyecto Académico — Universidad Tecnológica del Perú (UTP)</p>
         </div>
-        <div class="info-contacto">
-            <h4>Canales de Admisión y Contacto</h4>
-            <p><strong>Línea de Triaje y Soporte:</strong> +51 941049231</p>
-            <p><strong>Ubicación:</strong> Av. Alfredo Benavides 195, Miraflores, Lima, Perú.</p>
-            <p><strong>Correo electrónico:</strong> contacto@bysofto.com</p>
+
+        <div class="pie-grid">
+            <div class="pie-col">
+                <Logo class="logo-claro" />
+                <p>
+                    Proyecto académico de estudiantes de la {PROYECTO.universidad} sobre ciberacoso y bienestar digital.
+                </p>
+                <p class="pie-aviso">{PROYECTO.aviso}</p>
+            </div>
+
+            <div class="pie-col">
+                <p class="etiqueta etiqueta-clara">Explorar</p>
+                <ul role="list" class="pie-links">
+                    <li><a href="/test">Autoevaluación orientativa</a></li>
+                    <li><a href="/agenda">Orientación psicológica en línea (simulación académica)</a></li>
+                    <li><a href="/ayuda">Líneas de ayuda</a></li>
+                    <li><a href="/consentimiento">Plantillas de consentimiento y asentimiento</a></li>
+                </ul>
+                <p class="etiqueta etiqueta-clara pie-sep">Contacto del proyecto académico</p>
+                <p class="pie-contacto"><span class="dato-editable">{CONTACTO_EQUIPO}</span></p>
+                <p class="pie-mini">
+                    Este correo es solo para consultas sobre el proyecto universitario. No es una línea de atención
+                    ni de emergencias.
+                </p>
+            </div>
+
+            <div class="pie-col pie-col-lineas">
+                <p class="etiqueta etiqueta-clara">Líneas de ayuda reales</p>
+                <LineasAyuda variante="compacta" oscuro />
+            </div>
+        </div>
+
+        <div class="pie-base">
+            <span>{anio} · Espacio Seguro · Proyecto académico UTP</span>
+            <span>
+                Desarrollo: <a href="https://bysofto.com" target="_blank" rel="noopener noreferrer">BySofto</a>
+            </span>
         </div>
     </div>
 </footer>

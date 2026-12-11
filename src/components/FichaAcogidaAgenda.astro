@@ -1,51 +1,84 @@
-<div style="display: flex; flex-direction: column; gap: 18px;">
-    <div>
-        <span class="numero-paso">Paso 2 de 2 — Solicitud de orientación</span>
-        <h2>Configura tu solicitud de orientación</h2>
-        <p class="descripcion-agenda" id="saludo-personalizado-ficha">
-            Completa estos datos para enviar tu solicitud de orientación.
+---
+import { ALERTAS } from "../data/ayuda";
+import Scale from "@lucide/astro/icons/scale";
+import Info from "@lucide/astro/icons/info";
+
+const especialistas = [
+  "Lic. Valeria Mendoza (ficticia) — Orientación y contención",
+  "Lic. Diego Paredes (ficticio) — Bienestar juvenil y redes",
+  "Lic. Camila Quispe (ficticia) — Salud mental y autocuidado",
+  "Lic. Martín Salgado (ficticio) — Acompañamiento psicoeducativo",
+];
+
+const MOTIVO_DENUNCIA = "Amenazas, extorsión o difusión de fotos/videos íntimos";
+const motivos = [
+  "Ciberacoso y hostigamiento en redes",
+  "Ansiedad o problemas de sueño por redes",
+  "Exclusión o presión en grupos",
+  MOTIVO_DENUNCIA,
+  "Suplantación o robo de cuenta",
+  "Orientación y contención general",
+];
+---
+
+<div class="form-bloque">
+    <div class="form-cabeza">
+        <p class="etiqueta">Paso 2 de 2 · Tu solicitud</p>
+        <h2 id="titulo-paso2" tabindex="-1">Configura tu solicitud</h2>
+        <p class="form-sub" id="saludo-ficha">Elige cómo te gustaría que fuera la orientación.</p>
+    </div>
+
+    <div class="aviso-suave" id="bloque-menor-edad" hidden>
+        <Info size={20} stroke-width={1.7} aria-hidden="true" />
+        <p>
+            <strong>Si tienes entre 12 y 17 años:</strong> en una orientación real, para iniciar la atención psicológica
+            se coordinaría la autorización de tu <strong>padre, madre o apoderado</strong>.
         </p>
     </div>
 
-    <!-- Visible SOLO si es MENOR de 18 años -->
-    <div class="caja-consentimiento-agenda oculto" id="bloque-menor-edad" style="margin: 0;">
-        <p style="margin: 0;">
-            <strong>Aviso para menores de 18 años:</strong> Tu registro corresponde a una solicitud inicial de orientación. Para iniciar la atención psicológica se coordinará la autorización de tu <strong>padre, madre o apoderado</strong>.
-        </p>
+    <div class="campos-2">
+        <div class="campo">
+            <label for="especialista-agenda">Profesional de orientación <span class="opcional">(opcional)</span></label>
+            <select id="especialista-agenda">
+                <option value="Cualquier profesional disponible (ficticio)">Cualquier profesional disponible</option>
+                {especialistas.map((e) => <option value={e.split(" — ")[0]}>{e}</option>)}
+            </select>
+            <p class="campo-ayuda">Todos los perfiles son ficticios.</p>
+        </div>
+
+        <div class="campo">
+            <label for="canal-agenda">¿Cómo preferirías que te contacten?</label>
+            <select id="canal-agenda">
+                <option>Correo electrónico</option>
+                <option>Llamada telefónica</option>
+                <option>WhatsApp</option>
+                <option>A través de mi padre, madre o apoderado</option>
+            </select>
+            <p class="campo-ayuda">No te pedimos tu número ni tu correo: es una simulación.</p>
+        </div>
+
+        <div class="campo">
+            <label for="modalidad-agenda">Modalidad preferida</label>
+            <select id="modalidad-agenda">
+                <option>Videollamada privada</option>
+                <option>Llamada de audio sin cámara</option>
+                <option>Chat guiado en vivo</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="motivo-agenda">Situación principal a abordar</label>
+            <select id="motivo-agenda" data-motivo-denuncia={MOTIVO_DENUNCIA}>
+                {motivos.map((m) => <option>{m}</option>)}
+            </select>
+        </div>
     </div>
 
-    <div class="campo-formulario">
-        <label for="especialista-agenda">Seleccionar profesional de orientación (Opcional)</label>
-        <select id="especialista-agenda">
-            <option value="Cualquier especialista disponible">Cualquier especialista disponible</option>
-            <option value="Lic. Valeria Mendoza">Lic. Valeria Mendoza — Orientación y contención</option>
-            <option value="Lic. Diego Paredes">Lic. Diego Paredes — Bienestar juvenil y redes</option>
-            <option value="Lic. Camila Quispe">Lic. Camila Quispe — Salud mental y autocuidado</option>
-            <option value="Lic. Martín Salgado">Lic. Martín Salgado — Acompañamiento psicoeducativo</option>
-        </select>
-    </div>
-
-    <div class="campo-formulario">
-        <label for="contacto-acogida" id="label-contacto-acogida">Correo o canal de enlace privado</label>
-        <input type="text" id="contacto-acogida" placeholder="Ej. usuario@correo.com o +51..." />
-    </div>
-
-    <div class="campo-formulario">
-        <label for="modalidad-agenda">Modalidad preferida de telepsicología</label>
-        <select id="modalidad-agenda">
-            <option value="Videollamada privada">Videollamada privada</option>
-            <option value="Llamada de audio sin cámara">Llamada de audio sin cámara</option>
-            <option value="Chat guiado en vivo">Chat guiado en vivo</option>
-        </select>
-    </div>
-
-    <div class="campo-formulario">
-        <label for="motivo-agenda">Situación principal a abordar</label>
-        <select id="motivo-agenda">
-            <option value="Ciberacoso y hostigamiento en redes">Ciberacoso y hostigamiento en redes</option>
-            <option value="Ansiedad, rumiación o insomnio digital">Ansiedad, rumiación o insomnio digital</option>
-            <option value="Exclusión o presión en grupos">Exclusión o presión en grupos</option>
-            <option value="Orientación y contención general">Orientación y contención general</option>
-        </select>
+    <div class="alerta alerta-aviso" id="alerta-denuncia" hidden>
+        <span class="alerta-icono"><Scale size={22} stroke-width={1.7} aria-hidden="true" /></span>
+        <div>
+            <h3>Esto puede denunciarse</h3>
+            <p>{ALERTAS.amenaza}</p>
+        </div>
     </div>
 </div>

@@ -1,0 +1,30 @@
+---
+interface Props {
+  etiqueta: string;
+  titulo: string;
+  enfasis?: string;
+  intro?: string;
+  compacto?: boolean;
+}
+const { etiqueta, titulo, enfasis, intro, compacto = false } = Astro.props;
+const palabras = titulo.split(" ");
+---
+
+<section class:list={["page-hero", { "page-hero-compacto": compacto }]}>
+    <div class="contenedor page-hero-grid">
+        <div>
+            <p class="etiqueta hero-entra" style="--d:0">{etiqueta}</p>
+            <h1 class="page-hero-titulo">
+                {palabras.map((p, i) => (
+                    <Fragment><span class="palabra"><span style={`--d:${i}`}>{p}</span></span>{" "}</Fragment>
+                ))}
+                {enfasis && (
+                    <span class="palabra"><em style={`--d:${palabras.length}`}>{enfasis}</em></span>
+                )}
+            </h1>
+            {intro && <p class="page-hero-intro hero-entra" style="--d:3">{intro}</p>}
+            <slot />
+        </div>
+        <slot name="lado" />
+    </div>
+</section>

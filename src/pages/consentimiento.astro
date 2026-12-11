@@ -1,0 +1,33 @@
+---
+import LayoutBase from "../layouts/LayoutBase.astro";
+import PageHero from "../components/PageHero.astro";
+import DocumentoConsentimiento from "../components/DocumentoConsentimiento.astro";
+import Printer from "@lucide/astro/icons/printer";
+---
+
+<LayoutBase titulo="Consentimiento y asentimiento informado | Espacio Seguro" claseCuerpo="pagina-plantillas">
+    <PageHero
+        etiqueta="Documentos para revisión"
+        titulo="Consentimiento y"
+        enfasis="asentimiento informado."
+        intro="Estas son las plantillas que se muestran antes de la autoevaluación. Quien tiene 18 años o más ve el consentimiento; quien tiene de 12 a 17 años ve el asentimiento. A menores de 12 no se les muestra el test."
+        compacto
+    >
+        <div class="hero-entra" style="--d:4">
+            <button type="button" class="boton boton-secundario" id="btn-imprimir">
+                <Printer size={18} aria-hidden="true" /> Imprimir o guardar en PDF
+            </button>
+        </div>
+    </PageHero>
+
+    <section class="seccion seccion-pegada">
+        <div class="contenedor contenedor-doc plantillas">
+            <DocumentoConsentimiento tipo="adulto" modo="plantilla" />
+            <DocumentoConsentimiento tipo="menor" modo="plantilla" />
+        </div>
+    </section>
+</LayoutBase>
+
+<script>
+    document.getElementById("btn-imprimir")?.addEventListener("click", () => window.print());
+</script>

@@ -1,47 +1,39 @@
-<div class="tarjeta-cristal caja-confirmacion-agenda oculto" id="contenedor-confirmacion-agenda">
-    <span class="numero-paso">Solicitud registrada — Simulación</span>
-    <h2>Tu solicitud de orientación ha sido enviada</h2>
-    <p class="descripcion-agenda">
-        Hemos preparado el resumen de tu solicitud inicial en el entorno de demostración de Espacio Seguro.
+---
+import LineasAyuda from "./LineasAyuda.astro";
+import FlaskConical from "@lucide/astro/icons/flask-conical";
+
+const filas = [
+  ["Seudónimo", "resumen-nombre"],
+  ["Edad y ciudad", "resumen-edad"],
+  ["Profesional", "resumen-especialista"],
+  ["Contacto preferido", "resumen-canal"],
+  ["Modalidad", "resumen-modalidad"],
+  ["Motivo", "resumen-motivo"],
+  ["Fecha y hora (Perú, UTC-5)", "resumen-horario"],
+];
+---
+
+<div class="tarjeta confirmacion" id="confirmacion-agenda" hidden>
+    <div class="confirmacion-sello" aria-hidden="true"><FlaskConical size={26} stroke-width={1.6} /></div>
+    <p class="etiqueta">Resumen de la simulación</p>
+    <h2 id="titulo-confirmacion" tabindex="-1">Esto es una simulación: no se envió ninguna solicitud.</h2>
+    <p class="form-sub">
+        Así se vería el resumen de una solicitud real. Nadie recibió estos datos y se borran al cerrar o recargar la página.
     </p>
 
-    <div class="resumen-cita-box">
-        <div class="fila-resumen">
-            <span>Identificación:</span>
-            <strong id="resumen-nombre">—</strong>
-        </div>
-        <div class="fila-resumen">
-            <span>Edad y ciudad:</span>
-            <strong id="resumen-edad-ciudad">—</strong>
-        </div>
-        <div class="fila-resumen">
-            <span>Especialista:</span>
-            <strong id="resumen-especialista">—</strong>
-        </div>
-        <div class="fila-resumen">
-            <span>Canal de enlace:</span>
-            <strong id="resumen-contacto">—</strong>
-        </div>
-        <div class="fila-resumen">
-            <span>Modalidad preferida:</span>
-            <strong id="resumen-modalidad">—</strong>
-        </div>
-        <div class="fila-resumen">
-            <span>Motivo:</span>
-            <strong id="resumen-motivo">—</strong>
-        </div>
-        <div class="fila-resumen">
-            <span>Fecha y hora:</span>
-            <strong id="resumen-horario">—</strong>
-        </div>
-    </div>
+    <dl class="resumen">
+        {filas.map(([k, id]) => (
+            <div class="resumen-fila">
+                <dt>{k}</dt>
+                <dd id={id}>—</dd>
+            </div>
+        ))}
+    </dl>
 
-    <p class="descripcion-agenda" style="margin-top: 16px; font-size: 0.92rem;">
-        Si atraviesas una situación de urgencia o riesgo inmediato, puedes comunicarte gratis las 24 horas con la <strong>Línea 113 (opción 5)</strong> o la <strong>Línea 100</strong>.
-    </p>
+    <LineasAyuda variante="compacta" titulo="Si necesitas ayuda real, ahora" />
 
-    <div class="caja-botones">
-        <a href="/" class="boton-pastel">Volver al inicio</a>
-        <button type="button" class="boton-borde-oscuro" id="btn-nueva-cita">Enviar otra solicitud</button>
+    <div class="form-acciones">
+        <a href="/" class="boton boton-primario">Volver al inicio</a>
+        <button type="button" class="boton boton-secundario" id="btn-nueva">Hacer otra simulación</button>
     </div>
 </div>

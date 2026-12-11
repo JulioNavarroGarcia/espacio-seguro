@@ -1,0 +1,52 @@
+---
+// Ilustración propia (SVG hecho a mano): un arco-refugio, círculos que "respiran"
+// y un celular con mensajes. Sin imágenes externas.
+---
+
+<figure class="ilustracion">
+    <svg viewBox="0 0 480 560" role="img" aria-labelledby="ilu-titulo">
+        <title id="ilu-titulo">Ilustración: un celular dentro de un arco, rodeado de círculos que crecen y se encogen lentamente como una respiración.</title>
+        <defs>
+            <clipPath id="ilu-arco">
+                <path d="M40 560V250a200 200 0 0 1 400 0v310Z" />
+            </clipPath>
+        </defs>
+
+        <path d="M40 560V250a200 200 0 0 1 400 0v310Z" fill="var(--arena)" />
+        <g clip-path="url(#ilu-arco)">
+            <g class="respira">
+                <circle cx="240" cy="300" r="190" fill="var(--salvia)" opacity=".10" />
+                <circle cx="240" cy="300" r="140" fill="var(--salvia)" opacity=".14" />
+                <circle cx="240" cy="300" r="92" fill="var(--salvia)" opacity=".20" />
+            </g>
+            <path class="ilu-hoja" d="M58 560c10-90 60-150 130-170-20 70-60 130-130 170Z" fill="var(--salvia)" opacity=".55" />
+            <path d="M58 560c40-60 80-110 130-170" fill="none" stroke="var(--salvia-oscuro)" stroke-width="1.4" opacity=".6" />
+            <path class="ilu-hoja ilu-hoja-2" d="M430 560c-6-70-40-118-96-136 14 56 44 104 96 136Z" fill="var(--terracota)" opacity=".35" />
+        </g>
+        <path d="M58 560V252a182 182 0 0 1 364 0v308" fill="none" stroke="var(--tinta)" stroke-width="1.2" opacity=".35" />
+
+        <g class="ilu-telefono">
+            <rect x="168" y="180" width="144" height="262" rx="28" fill="var(--papel)" stroke="var(--tinta)" stroke-width="1.6" />
+            <rect x="218" y="194" width="44" height="8" rx="4" fill="var(--tinta)" opacity=".18" />
+            <g class="ilu-burbuja" style="--b:0">
+                <rect x="186" y="226" width="86" height="30" rx="14" fill="var(--arena)" />
+                <rect x="198" y="238" width="52" height="6" rx="3" fill="var(--tinta)" opacity=".25" />
+            </g>
+            <g class="ilu-burbuja" style="--b:1">
+                <rect x="210" y="268" width="84" height="30" rx="14" fill="var(--terracota)" opacity=".9" />
+                <rect x="222" y="280" width="48" height="6" rx="3" fill="#fff" opacity=".7" />
+            </g>
+            <g class="ilu-burbuja" style="--b:2">
+                <rect x="186" y="310" width="62" height="30" rx="14" fill="var(--arena)" />
+                <circle cx="203" cy="325" r="3.2" fill="var(--tinta)" opacity=".35" />
+                <circle cx="217" cy="325" r="3.2" fill="var(--tinta)" opacity=".35" />
+                <circle cx="231" cy="325" r="3.2" fill="var(--tinta)" opacity=".35" />
+            </g>
+            <path d="M240 392c-10-8-22-14-22-25a10 10 0 0 1 22-4 10 10 0 0 1 22 4c0 11-12 17-22 25Z" fill="none" stroke="var(--salvia-oscuro)" stroke-width="1.8" stroke-linejoin="round" />
+        </g>
+    </svg>
+    <figcaption>
+        <span class="ilu-punto" aria-hidden="true"></span>
+        Respira con el círculo: inhala cuando crece, exhala cuando se encoge.
+    </figcaption>
+</figure>

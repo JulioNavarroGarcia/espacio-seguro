@@ -1,0 +1,52 @@
+---
+import { LINEAS_AYUDA } from "../data/ayuda";
+import Phone from "@lucide/astro/icons/phone";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+
+interface Props {
+  /** completa: tarjetas grandes. compacta: lista densa (resultados, documentos, footer). */
+  variante?: "completa" | "compacta";
+  titulo?: string;
+  oscuro?: boolean;
+}
+const { variante = "completa", titulo, oscuro = false } = Astro.props;
+---
+
+<div class:list={["lineas", `lineas-${variante}`, { "lineas-oscuro": oscuro }]}>
+    {titulo && <p class="lineas-titulo">{titulo}</p>}
+    <ul class="lineas-lista" role="list">
+        {LINEAS_AYUDA.map((l) => (
+            <li class="linea" data-linea={l.id}>
+                <div class="linea-cabeza">
+                    <strong class="linea-nombre">{l.nombre}</strong>
+                    <span class="linea-condicion">{l.condicion}</span>
+                </div>
+                <p class="linea-detalle">
+                    {l.detalle} <span class="linea-inst">({l.institucion})</span>
+                </p>
+                {l.enlaces.length > 0 && (
+                    <div class="linea-enlaces">
+                        {l.enlaces.map((e) => (
+                            <a
+                                href={e.href}
+                                class="linea-enlace"
+                                {...(e.externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                            >
+                                {e.externo ? (
+                                    <ArrowUpRight size={15} stroke-width={2} aria-hidden="true" />
+                                ) : (
+                                    <Phone size={15} stroke-width={2} aria-hidden="true" />
+                                )}
+                                <span>{e.etiqueta}</span>
+                                {e.externo && <span class="sr-only">(se abre en otra pestaña)</span>}
+                            </a>
+                        ))}
+                    </div>
+                )}
+                <span class="linea-print">
+                    {l.enlaces.filter((e) => e.externo).map((e) => e.href.replace("https://", "")).join(" · ")}
+                </span>
+            </li>
+        ))}
+    </ul>
+</div>

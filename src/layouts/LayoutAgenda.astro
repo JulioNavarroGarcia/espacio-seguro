@@ -1,22 +1,29 @@
 ---
-import LayoutBase from './LayoutBase.astro';
+import LayoutBase from "./LayoutBase.astro";
+import PageHero from "../components/PageHero.astro";
+import FlaskConical from "@lucide/astro/icons/flask-conical";
 
 interface Props {
   titulo: string;
 }
-
 const { titulo } = Astro.props;
 ---
 
-<LayoutBase titulo={titulo}>
-    <main class="pagina-agenda">
-        <div class="contenedor contenedor-agenda">
-            <div class="encabezado-agenda">
-                <span class="etiqueta-cristal etiqueta-agenda-clara">Telepsicología — Recepción y registro</span>
-                <h1>Agenda tu sesión de acompañamiento</h1>
-                <p>Completa tu ficha inicial y elige un horario en un entorno diseñado para tu privacidad.</p>
+<LayoutBase titulo={titulo} claseCuerpo="pagina-agenda" descripcion="Simulación académica de una solicitud de orientación psicológica en línea. No se envía ningún dato.">
+    <PageHero
+        etiqueta="Orientación psicológica en línea (simulación académica)"
+        titulo="Así sería pedir"
+        enfasis="una orientación."
+        intro="Un prototipo del curso para mostrar cómo podría funcionar una solicitud de orientación con un profesional. Nada de lo que completes sale de tu navegador."
+        compacto
+    />
+    <section class="seccion seccion-pegada">
+        <div class="contenedor contenedor-test">
+            <div class="aviso-simulacion" role="note">
+                <span class="aviso-simulacion-icono"><FlaskConical size={22} stroke-width={1.7} aria-hidden="true" /></span>
+                <p><strong>Simulación académica:</strong> no escribas datos reales; no se envía nada.</p>
             </div>
             <slot />
         </div>
-    </main>
+    </section>
 </LayoutBase>

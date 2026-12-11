@@ -1,22 +1,24 @@
 ---
-import LayoutBase from './LayoutBase.astro';
+import LayoutBase from "./LayoutBase.astro";
+import PageHero from "../components/PageHero.astro";
 
 interface Props {
   titulo: string;
 }
-
 const { titulo } = Astro.props;
 ---
 
-<LayoutBase titulo={titulo}>
-    <main class="pagina-test">
+<LayoutBase titulo={titulo} claseCuerpo="pagina-test" descripcion="Autoevaluación orientativa y anónima sobre ciberacoso. 12 preguntas, 3 a 5 minutos. No es un diagnóstico.">
+    <PageHero
+        etiqueta="Autoevaluación orientativa"
+        titulo="¿Cómo te está afectando"
+        enfasis="lo que pasa en línea?"
+        intro="12 preguntas, unos 3 a 5 minutos. Anónimo: no pedimos tu nombre y tus respuestas no se guardan ni se envían."
+        compacto
+    />
+    <section class="seccion seccion-pegada">
         <div class="contenedor contenedor-test">
-            <div class="encabezado-test">
-                <span class="etiqueta-cristal etiqueta-test-clara">Bienestar digital — Triaje anónimo</span>
-                <h1>Autoevaluación de estrés y ciberacoso</h1>
-                <p>Responde con honestidad y a tu ritmo. No guardamos datos personales ni nombres.</p>
-            </div>
             <slot />
         </div>
-    </main>
+    </section>
 </LayoutBase>

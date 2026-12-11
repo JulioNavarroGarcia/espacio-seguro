@@ -1,215 +1,334 @@
 ---
-import LayoutTest from '../layouts/LayoutTest.astro';
-import BarraProgresoTest from '../components/BarraProgresoTest.astro';
-import TarjetaPreguntaTest from '../components/TarjetaPreguntaTest.astro';
-import ResultadoTest from '../components/ResultadoTest.astro';
+import LayoutTest from "../layouts/LayoutTest.astro";
+import BarraProgresoTest from "../components/BarraProgresoTest.astro";
+import TarjetaPreguntaTest from "../components/TarjetaPreguntaTest.astro";
+import ResultadoTest from "../components/ResultadoTest.astro";
+import DocumentoConsentimiento from "../components/DocumentoConsentimiento.astro";
+import LineasAyuda from "../components/LineasAyuda.astro";
+import { MENSAJES } from "../data/ayuda";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import FileText from "@lucide/astro/icons/file-text";
+import LifeBuoy from "@lucide/astro/icons/life-buoy";
+import Lock from "@lucide/astro/icons/lock";
+
+const edades = [
+  { id: "menor12", t: "Menos de 12", d: "años" },
+  { id: "menor", t: "12 a 17", d: "años" },
+  { id: "adulto", t: "18 o más", d: "años" },
+];
 ---
 
-<LayoutTest titulo="Test de Bienestar Digital | Espacio Seguro">
-    <BarraProgresoTest />
-    <TarjetaPreguntaTest />
-    <ResultadoTest />
+<LayoutTest titulo="Autoevaluación orientativa | Espacio Seguro">
+    <div class="test-app" id="test-app">
+        <!-- 1. Edad (solo en memoria) -->
+        <section class="etapa etapa-edad" data-etapa="edad" aria-labelledby="edad-titulo">
+            <p class="etiqueta">Paso previo</p>
+            <h2 id="edad-titulo" tabindex="-1">Antes de empezar, ¿qué edad tienes?</h2>
+            <p class="etapa-sub">
+                Solo la usamos para mostrarte la información adecuada para ti. No se guarda.
+            </p>
+            <noscript>
+                <p class="etapa-sub"><strong>La autoevaluación necesita JavaScript activado en tu navegador.</strong> Mientras tanto, puedes ver las <a href="/ayuda">líneas de ayuda</a>.</p>
+            </noscript>
+            <div class="edades" role="group" aria-labelledby="edad-titulo">
+                {edades.map((e) => (
+                    <button type="button" class="edad" data-edad={e.id}>
+                        <span class="edad-num">{e.t}</span>
+                        <span class="edad-txt">{e.d}</span>
+                    </button>
+                ))}
+            </div>
+            <div class="etapa-pie">
+                <p><Lock size={16} stroke-width={1.8} aria-hidden="true" /> Todo ocurre en tu navegador. Nada se envía.</p>
+                <a href="/consentimiento" class="enlace-sutil"><FileText size={16} stroke-width={1.8} aria-hidden="true" /> Ver las plantillas de consentimiento</a>
+            </div>
+        </section>
+
+        <!-- Menos de 12 -->
+        <section class="etapa etapa-mensaje" data-etapa="menor12" hidden aria-labelledby="m12-titulo">
+            <h2 id="m12-titulo" tabindex="-1">Gracias por querer participar</h2>
+            <p class="etapa-mensaje-texto">{MENSAJES.menor12}</p>
+            <LineasAyuda variante="compacta" titulo="Líneas de ayuda" />
+            <div class="etapa-acciones">
+                <a href="/" class="boton boton-primario">Volver al inicio</a>
+            </div>
+        </section>
+
+        <!-- Consentimiento 18+ -->
+        <section class="etapa etapa-doc" data-etapa="adulto" hidden>
+            <button type="button" class="boton-texto volver-edad" data-volver-edad>
+                <ArrowLeft size={17} aria-hidden="true" /> Cambiar mi edad
+            </button>
+            <DocumentoConsentimiento tipo="adulto" />
+        </section>
+
+        <!-- Asentimiento 12-17 -->
+        <section class="etapa etapa-doc" data-etapa="menor" hidden>
+            <button type="button" class="boton-texto volver-edad" data-volver-edad>
+                <ArrowLeft size={17} aria-hidden="true" /> Cambiar mi edad
+            </button>
+            <DocumentoConsentimiento tipo="menor" />
+        </section>
+
+        <!-- No desea participar -->
+        <section class="etapa etapa-mensaje" data-etapa="rechazo" hidden aria-labelledby="rechazo-titulo">
+            <h2 id="rechazo-titulo" tabindex="-1">Gracias</h2>
+            <p class="etapa-mensaje-texto">{MENSAJES.rechazo}</p>
+            <LineasAyuda variante="compacta" titulo="Líneas de ayuda" />
+            <div class="etapa-acciones">
+                <a href="/" class="boton boton-primario">Volver al inicio</a>
+            </div>
+        </section>
+
+        <!-- Cuestionario -->
+        <section class="etapa etapa-preguntas" data-etapa="preguntas" hidden aria-label="Cuestionario">
+            <BarraProgresoTest />
+            <TarjetaPreguntaTest />
+        </section>
+
+        <!-- Resultado -->
+        <section class="etapa etapa-resultado" data-etapa="resultado" hidden>
+            <div class="test-barra test-barra-simple">
+                <p class="test-progreso-texto">Autoevaluación completada</p>
+                <button type="button" class="boton-ayuda boton-ayuda-fuerte" data-abrir-ayuda>
+                    <LifeBuoy size={18} stroke-width={1.8} aria-hidden="true" />
+                    <span>Necesito ayuda ahora</span>
+                </button>
+            </div>
+            <ResultadoTest />
+        </section>
+    </div>
 </LayoutTest>
 
 <script>
-    const preguntas = [
-        {
-            categoria: "Hipervigilancia digital",
-            enunciado: "En los últimos días, ¿con qué frecuencia revisas el teléfono o redes por temor a mensajes, burlas o rumores?",
-            ayuda: "Observa si sientes urgencia o tensión al ver notificaciones.",
-            opciones: [
-                { texto: "Casi nunca", puntos: 0 },
-                { texto: "A veces", puntos: 1 },
-                { texto: "A menudo", puntos: 2 },
-                { texto: "Casi todo el tiempo", puntos: 3 }
-            ]
-        },
-        {
-            categoria: "Rumiación mental",
-            enunciado: "¿Te cuesta dejar de darle vueltas a comentarios, capturas o interacciones digitales incómodas cuando intentas descansar?",
-            ayuda: "Piensa en momentos de estudio o antes de dormir.",
-            opciones: [
-                { texto: "Casi nunca", puntos: 0 },
-                { texto: "A veces", puntos: 1 },
-                { texto: "A menudo", puntos: 2 },
-                { texto: "Casi todo el tiempo", puntos: 3 }
-            ]
-        },
-        {
-            categoria: "Autocensura y retraimiento",
-            enunciado: "¿Has evitado publicar, opinar o conectarte en espacios grupales por miedo a recibir burlas o presión?",
-            ayuda: "Incluye chats académicos, redes sociales o juegos en línea.",
-            opciones: [
-                { texto: "Casi nunca", puntos: 0 },
-                { texto: "A veces", puntos: 1 },
-                { texto: "A menudo", puntos: 2 },
-                { texto: "Casi todo el tiempo", puntos: 3 }
-            ]
-        },
-        {
-            categoria: "Impacto en el sueño y el cuerpo",
-            enunciado: "¿Has notado alteraciones del sueño, cansancio persistente o nudo en el estómago tras situaciones en línea?",
-            ayuda: "El cuerpo suele registrar el estrés antes de que lo pongamos en palabras.",
-            opciones: [
-                { texto: "Casi nunca", puntos: 0 },
-                { texto: "A veces", puntos: 1 },
-                { texto: "A menudo", puntos: 2 },
-                { texto: "Casi todo el tiempo", puntos: 3 }
-            ]
-        },
-        {
-            categoria: "Sensación de aislamiento",
-            enunciado: "¿Sientes que estás enfrentando solo o sola lo que ocurre en entornos digitales?",
-            ayuda: "Considera si sientes respaldo en tu entorno cercano.",
-            opciones: [
-                { texto: "Casi nunca", puntos: 0 },
-                { texto: "A veces", puntos: 1 },
-                { texto: "A menudo", puntos: 2 },
-                { texto: "Casi todo el tiempo", puntos: 3 }
-            ]
-        },
-        {
-            categoria: "Necesidad de contención",
-            enunciado: "¿Sentirías alivio conversar con un profesional en un espacio confidencial para ordenar lo que estás viviendo?",
-            ayuda: "No necesitas estar en una crisis extrema para pedir orientación.",
-            opciones: [
-                { texto: "Casi nunca", puntos: 0 },
-                { texto: "A veces", puntos: 1 },
-                { texto: "A menudo", puntos: 2 },
-                { texto: "Casi todo el tiempo", puntos: 3 }
-            ]
+    import { PREGUNTAS, NIVELES, calcularResultado } from "../data/test";
+
+    type Etapa = "edad" | "menor12" | "adulto" | "menor" | "rechazo" | "preguntas" | "resultado";
+
+    const app = document.getElementById("test-app")!;
+    const etapas = app.querySelectorAll<HTMLElement>("[data-etapa]");
+    const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Estado solo en memoria: nada se guarda en localStorage, cookies ni se envía.
+    let indice = 0;
+    let respuestas: (number | null)[] = PREGUNTAS.map(() => null);
+
+    function mostrarEtapa(nombre: Etapa) {
+        etapas.forEach((el) => {
+            el.hidden = el.dataset.etapa !== nombre;
+        });
+        const actual = app.querySelector<HTMLElement>(`[data-etapa="${nombre}"]`);
+        if (!actual) return;
+        actual.classList.remove("entra");
+        void actual.offsetWidth;
+        actual.classList.add("entra");
+        const y = app.getBoundingClientRect().top + window.scrollY - 96;
+        window.scrollTo({ top: Math.max(0, y), behavior: reducir ? "auto" : "smooth" });
+        const foco = actual.querySelector<HTMLElement>("h2[tabindex], .documento h2, #q-texto, #r-encabezado");
+        if (foco) {
+            if (!foco.hasAttribute("tabindex")) foco.setAttribute("tabindex", "-1");
+            foco.focus({ preventScroll: true });
         }
-    ];
+    }
 
-    let indiceActual = 0;
-    const respuestas = new Array(preguntas.length).fill(null);
+    function reiniciar() {
+        indice = 0;
+        respuestas = PREGUNTAS.map(() => null);
+        app.querySelectorAll<HTMLInputElement>("[data-casilla]").forEach((c) => (c.checked = false));
+        app.querySelectorAll<HTMLElement>(".documento").forEach(actualizarDocumento);
+    }
 
-    const textoPaso = document.getElementById("texto-paso-test");
-    const porcentajeTexto = document.getElementById("porcentaje-test");
-    const rellenoBarra = document.getElementById("relleno-progreso-test");
+    function salir() {
+        reiniciar();
+        window.location.replace("/");
+    }
 
-    const contenedorPregunta = document.getElementById("contenedor-pregunta-test");
-    const categoriaEl = document.getElementById("categoria-pregunta-test");
-    const enunciadoEl = document.getElementById("enunciado-pregunta-test");
-    const ayudaEl = document.getElementById("ayuda-pregunta-test");
-    const listaOpciones = document.getElementById("lista-opciones-test");
+    // ---- Edad ----
+    app.querySelectorAll<HTMLButtonElement>("[data-edad]").forEach((b) =>
+        b.addEventListener("click", () => mostrarEtapa(b.dataset.edad as Etapa))
+    );
+    app.querySelectorAll("[data-volver-edad]").forEach((b) =>
+        b.addEventListener("click", () => {
+            reiniciar();
+            mostrarEtapa("edad");
+        })
+    );
 
-    const btnAnterior = document.getElementById("btn-anterior-test") as HTMLButtonElement | null;
-    const btnSiguiente = document.getElementById("btn-siguiente-test") as HTMLButtonElement | null;
+    // ---- Consentimiento / asentimiento ----
+    function actualizarDocumento(doc: HTMLElement) {
+        const casillas = doc.querySelectorAll<HTMLInputElement>("[data-casilla]");
+        const aceptar = doc.querySelector<HTMLButtonElement>("[data-aceptar]");
+        const estado = doc.querySelector<HTMLElement>(".doc-estado");
+        const marcadas = Array.from(casillas).filter((c) => c.checked).length;
+        const listo = marcadas === casillas.length;
+        if (aceptar) aceptar.disabled = !listo;
+        if (estado) {
+            estado.textContent = listo
+                ? "Listo. Puedes empezar cuando quieras."
+                : `Marca todas las casillas para activar el botón (${marcadas} de ${casillas.length}).`;
+        }
+    }
 
-    const contenedorResultado = document.getElementById("contenedor-resultado-test");
-    const nivelResultado = document.getElementById("nivel-resultado-test");
-    const tituloResultado = document.getElementById("titulo-resultado-test");
-    const descripcionResultado = document.getElementById("descripcion-resultado-test");
-    const pautaResultado = document.getElementById("pauta-resultado-test");
-    const btnReiniciar = document.getElementById("btn-reiniciar-test");
+    app.querySelectorAll<HTMLElement>(".documento").forEach((doc) => {
+        doc.querySelectorAll<HTMLInputElement>("[data-casilla]").forEach((c) =>
+            c.addEventListener("change", () => actualizarDocumento(doc))
+        );
+        doc.querySelector("[data-aceptar]")?.addEventListener("click", () => {
+            reiniciar();
+            renderPregunta();
+            mostrarEtapa("preguntas");
+        });
+        doc.querySelector("[data-rechazar]")?.addEventListener("click", () => {
+            reiniciar();
+            mostrarEtapa("rechazo");
+        });
+        actualizarDocumento(doc);
+    });
 
-    function renderizarPregunta() {
-        const actual = preguntas[indiceActual];
-        const total = preguntas.length;
-        const porcentaje = Math.round(((indiceActual + 1) / total) * 100);
+    // ---- Preguntas ----
+    const form = document.getElementById("form-pregunta") as HTMLFormElement;
+    const qNum = document.getElementById("q-num")!;
+    const qCat = document.getElementById("q-cat")!;
+    const qTexto = document.getElementById("q-texto")!;
+    const qAyuda = document.getElementById("q-ayuda")!;
+    const qOpciones = document.getElementById("q-opciones")!;
+    const qRiesgo = document.getElementById("q-riesgo")!;
+    const btnAnterior = document.getElementById("btn-anterior") as HTMLButtonElement;
+    const btnSiguiente = document.getElementById("btn-siguiente") as HTMLButtonElement;
+    const btnSiguienteTexto = document.getElementById("btn-siguiente-texto")!;
+    const pActual = document.getElementById("p-actual")!;
+    const pBarra = document.getElementById("p-barra")!;
+    const pRelleno = document.getElementById("p-relleno")!;
 
-        if (textoPaso) textoPaso.textContent = `Pregunta ${indiceActual + 1} de ${total}`;
-        if (porcentajeTexto) porcentajeTexto.textContent = `${porcentaje}%`;
-        if (rellenoBarra) rellenoBarra.style.width = `${porcentaje}%`;
+    function actualizarRiesgo() {
+        const p = PREGUNTAS[indice];
+        const v = respuestas[indice];
+        const mostrar = p.alerta === "riesgo" && v !== null && v >= 1;
+        const estabaOculto = qRiesgo.hidden;
+        qRiesgo.hidden = !mostrar;
+        if (mostrar && estabaOculto) {
+            qRiesgo.setAttribute("role", "alert");
+            if (!qRiesgo.hasAttribute("tabindex")) qRiesgo.setAttribute("tabindex", "-1");
+            qRiesgo.focus({ preventScroll: true });
+            qRiesgo.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "nearest" });
+        } else if (!mostrar) {
+            qRiesgo.removeAttribute("role");
+        }
+    }
 
-        if (categoriaEl) categoriaEl.textContent = actual.categoria;
-        if (enunciadoEl) enunciadoEl.textContent = actual.enunciado;
-        if (ayudaEl) ayudaEl.textContent = actual.ayuda;
+    function renderPregunta(enfocar = false) {
+        const p = PREGUNTAS[indice];
+        const total = PREGUNTAS.length;
+        qNum.textContent = String(p.n).padStart(2, "0");
+        qCat.textContent = p.categoria;
+        qTexto.textContent = p.enunciado;
+        qAyuda.textContent = p.ayuda;
+        pActual.textContent = String(indice + 1);
+        pBarra.setAttribute("aria-valuenow", String(indice + 1));
+        pRelleno.style.transform = `scaleX(${(indice + 1) / total})`;
 
-        if (listaOpciones) {
-            listaOpciones.innerHTML = "";
-            actual.opciones.forEach((opcion, idx) => {
-                const boton = document.createElement("button");
-                boton.type = "button";
-                boton.className = "opcion-test";
-                if (respuestas[indiceActual] === idx) {
-                    boton.classList.add("seleccionada");
-                }
-                boton.textContent = opcion.texto;
-                boton.addEventListener("click", () => {
-                    respuestas[indiceActual] = idx;
-                    renderizarPregunta();
-                });
-                listaOpciones.appendChild(boton);
+        qOpciones.innerHTML = "";
+        p.opciones.forEach((o, i) => {
+            const id = `q${p.n}-o${i}`;
+            const label = document.createElement("label");
+            label.className = "opcion";
+            label.htmlFor = id;
+            label.style.setProperty("--i", String(i));
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = `q${p.n}`;
+            input.id = id;
+            input.value = String(o.valor);
+            input.checked = respuestas[indice] === o.valor;
+            input.addEventListener("change", () => {
+                respuestas[indice] = o.valor;
+                btnSiguiente.disabled = false;
+                actualizarRiesgo();
             });
-        }
+            const marca = document.createElement("span");
+            marca.className = "opcion-marca";
+            marca.setAttribute("aria-hidden", "true");
+            const texto = document.createElement("span");
+            texto.className = "opcion-texto";
+            texto.textContent = o.texto;
+            label.append(input, marca, texto);
+            qOpciones.appendChild(label);
+        });
 
-        if (btnAnterior) btnAnterior.disabled = indiceActual === 0;
-        if (btnSiguiente) {
-            btnSiguiente.disabled = respuestas[indiceActual] === null;
-            btnSiguiente.textContent = indiceActual === total - 1 ? "Ver orientación" : "Siguiente";
-        }
-    }
+        btnAnterior.disabled = indice === 0;
+        btnSiguiente.disabled = respuestas[indice] === null;
+        btnSiguienteTexto.textContent = indice === total - 1 ? "Ver mi resultado" : "Siguiente";
+        actualizarRiesgo();
 
-    function mostrarResultado() {
-        const puntajeTotal = respuestas.reduce((acum, idxSeleccionado, i) => {
-            if (idxSeleccionado === null) return acum;
-            return acum + preguntas[i].opciones[idxSeleccionado].puntos;
-        }, 0);
+        form.classList.remove("cambia");
+        void form.offsetWidth;
+        form.classList.add("cambia");
 
-        contenedorPregunta?.classList.add("oculto");
-        contenedorResultado?.classList.remove("oculto");
-
-        if (porcentajeTexto) porcentajeTexto.textContent = "100%";
-        if (rellenoBarra) rellenoBarra.style.width = "100%";
-
-        if (puntajeTotal <= 5) {
-            if (nivelResultado) nivelResultado.textContent = "Nivel orientativo: Leve";
-            if (tituloResultado) tituloResultado.textContent = "Tu malestar digital parece manejable por ahora";
-            if (descripcionResultado) {
-                descripcionResultado.textContent = "Tus respuestas sugieren señales puntuales de tensión o distracción en entornos digitales, sin un desgaste sostenido severo. Mantener límites saludables puede ayudarte a prevenir que crezca.";
-            }
-            if (pautaResultado) {
-                pautaResultado.textContent = "Define horarios de desconexión real, silencia notificaciones no urgentes y realiza 3 respiraciones lentas antes de responder mensajes que te generen incomodidad.";
-            }
-        } else if (puntajeTotal <= 11) {
-            if (nivelResultado) nivelResultado.textContent = "Nivel orientativo: Moderado";
-            if (tituloResultado) tituloResultado.textContent = "Hay señales claras de desgaste emocional en línea";
-            if (descripcionResultado) {
-                descripcionResultado.textContent = "La exposición digital está afectando tu calma, atención o descanso en varios momentos. Contar con un espacio de escucha y estrategia puede aliviarte de forma importante.";
-            }
-            if (pautaResultado) {
-                pautaResultado.textContent = "Evita responder en caliente o revisar chats justo antes de dormir, guarda evidencias si hay hostigamiento y considera agendar una sesión de orientación.";
-            }
-        } else {
-            if (nivelResultado) nivelResultado.textContent = "Nivel orientativo: Alto";
-            if (tituloResultado) tituloResultado.textContent = "Estás cargando un nivel alto de presión digital";
-            if (descripcionResultado) {
-                descripcionResultado.textContent = "Tus respuestas reflejan un impacto notable en tu bienestar emocional o descanso vinculado a situaciones digitales. No tienes que sostener este peso sin apoyo.";
-            }
-            if (pautaResultado) {
-                pautaResultado.textContent = "Pide respaldo a una persona o profesional de confianza, reduce el contacto directo con fuentes de hostigamiento y pasa por recepción para coordinar atención psicológica.";
-            }
+        if (enfocar) {
+            qTexto.focus({ preventScroll: true });
+            const y = app.getBoundingClientRect().top + window.scrollY - 96;
+            if (window.scrollY > y) window.scrollTo({ top: y, behavior: reducir ? "auto" : "smooth" });
         }
     }
 
-    btnAnterior?.addEventListener("click", () => {
-        if (indiceActual > 0) {
-            indiceActual--;
-            renderizarPregunta();
+    btnAnterior.addEventListener("click", () => {
+        if (indice > 0) {
+            indice--;
+            renderPregunta(true);
         }
     });
 
-    btnSiguiente?.addEventListener("click", () => {
-        if (respuestas[indiceActual] === null) return;
-        if (indiceActual < preguntas.length - 1) {
-            indiceActual++;
-            renderizarPregunta();
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (respuestas[indice] === null) return;
+        if (indice < PREGUNTAS.length - 1) {
+            indice++;
+            renderPregunta(true);
         } else {
             mostrarResultado();
         }
     });
 
-    btnReiniciar?.addEventListener("click", () => {
-        for (let i = 0; i < respuestas.length; i++) {
-            respuestas[i] = null;
-        }
-        indiceActual = 0;
-        contenedorResultado?.classList.add("oculto");
-        contenedorPregunta?.classList.remove("oculto");
-        renderizarPregunta();
+    // ---- Resultado ----
+    function mostrarResultado() {
+        const r = calcularResultado(respuestas.map((v) => v ?? 0));
+        const n = NIVELES[r.nivel];
+        const $ = (id: string) => document.getElementById(id)!;
+
+        $("r-riesgo").hidden = !r.alertas.riesgo;
+        $("r-amenaza").hidden = !(r.alertas.amenaza || r.alertas.intimo);
+        $("r-alto").hidden = r.nivel !== "alto";
+        $("r-nivel").textContent = n.etiqueta;
+        $("r-puntaje").textContent = String(r.puntaje);
+        $("r-titulo").textContent = n.titulo;
+        $("r-desc").textContent = n.descripcion;
+        $("r-pauta").textContent = n.pauta;
+        $("r-lineas-completa").hidden = r.nivel !== "alto";
+        $("r-lineas-compacta").hidden = r.nivel === "alto";
+        app.querySelectorAll<HTMLElement>("[data-tramo]").forEach((t) =>
+            t.classList.toggle("activo", t.dataset.tramo === r.nivel)
+        );
+        app.querySelector(".resultado-card")?.setAttribute("data-nivel", r.nivel);
+        mostrarEtapa("resultado");
+    }
+
+    document.getElementById("btn-repetir")?.addEventListener("click", () => {
+        reiniciar();
+        renderPregunta();
+        mostrarEtapa("preguntas");
     });
 
-    renderizarPregunta();
+    app.querySelectorAll("[data-salir]").forEach((b) => b.addEventListener("click", salir));
+
+    // Estado limpio al cargar (evita que el navegador restaure casillas marcadas).
+    reiniciar();
+
+    // Al salir de la página, limpiar el estado en memoria; si se vuelve con "atrás", empezar de cero.
+    window.addEventListener("pagehide", reiniciar);
+    window.addEventListener("pageshow", (e) => {
+        if (e.persisted) {
+            reiniciar();
+            etapas.forEach((el) => (el.hidden = el.dataset.etapa !== "edad"));
+        }
+    });
 </script>

@@ -1,105 +1,105 @@
 ---
-const rutaActual = Astro.url.pathname;
-const esInicio = rutaActual === "/" || rutaActual === "/index.html";
+import Logo from "./Logo.astro";
+import LifeBuoy from "@lucide/astro/icons/life-buoy";
+
+const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
+const enlaces = [
+  { href: "/", texto: "Inicio" },
+  { href: "/test", texto: "Autoevaluación" },
+  { href: "/agenda", texto: "Orientación" },
+  { href: "/ayuda", texto: "Líneas de ayuda" },
+];
+const activo = (href: string) => (href === "/" ? ruta === "/" : ruta.startsWith(href));
 ---
 
-<header class={`cabecera ${esInicio ? "" : "cabecera-clara"}`} id="cabecera-principal">
-    <div class="contenedor-cabecera">
-        <a href="/#inicio" class="logo">
-            <span class="punto-pastel"></span>
-            Espacio<strong>Seguro</strong>
-        </a>
+<a href="#contenido" class="saltar">Saltar al contenido</a>
 
-        <button class="boton-menu-movil" id="boton-hamburguesa" aria-label="Abrir menú">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
+<header class="cabecera" id="cabecera">
+    <div class="cabecera-fila contenedor">
+        <Logo />
 
-        <nav class="navegacion" id="menu-navegacion">
-            <a href="/#inicio" class="enlace">Inicio</a>
-            <a href="/#seccion-test" class="boton-pastel boton-pequeno">Hacer Test</a>
-            <a href="/#seccion-agenda" class="boton-cristal boton-pequeno">Solicitar Orientación</a>
+        <nav class="nav" aria-label="Principal">
+            <ul role="list">
+                {enlaces.map((e) => (
+                    <li>
+                        <a href={e.href} class="nav-enlace" aria-current={activo(e.href) ? "page" : undefined}>
+                            {e.texto}
+                        </a>
+                    </li>
+                ))}
+            </ul>
         </nav>
+
+        <div class="cabecera-acciones">
+            <button type="button" class="boton-ayuda" data-abrir-ayuda>
+                <LifeBuoy size={18} stroke-width={1.8} aria-hidden="true" />
+                <span>Necesito ayuda</span>
+            </button>
+            <button
+                type="button"
+                class="burger"
+                id="burger"
+                aria-label="Abrir menú"
+                aria-expanded="false"
+                aria-controls="menu-movil"
+            >
+                <span></span><span></span>
+            </button>
+        </div>
     </div>
 </header>
 
-<style is:global>
-    /* Aplica solo en páginas internas con fondo claro (/agenda, /test). El index queda intacto. */
-    .cabecera.cabecera-clara .logo,
-    .cabecera.cabecera-clara .logo strong {
-        color: #3a2d28;
-    }
-
-    .cabecera.cabecera-clara .enlace {
-        color: #3a2d28;
-        font-weight: 500;
-    }
-
-    .cabecera.cabecera-clara .enlace:hover {
-        color: #b56c57;
-    }
-
-    .cabecera.cabecera-clara .boton-cristal {
-        color: #3a2d28;
-        border: 1px solid rgba(58, 45, 40, 0.35);
-        background: rgba(255, 255, 255, 0.65);
-    }
-
-    .cabecera.cabecera-clara .boton-cristal:hover {
-        background: #3a2d28;
-        color: #ffffff;
-        border-color: #3a2d28;
-    }
-
-    .cabecera.cabecera-clara .boton-menu-movil span {
-        background-color: #3a2d28;
-    }
-
-    .cabecera.cabecera-clara.con-fondo-cristal {
-        background: rgba(253, 248, 244, 0.88);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(58, 45, 40, 0.08);
-    }
-</style>
+<div class="menu-movil" id="menu-movil" hidden>
+    <nav aria-label="Menú móvil" class="contenedor">
+        <ol role="list">
+            {enlaces.map((e, i) => (
+                <li style={`--i:${i}`}>
+                    <a href={e.href} aria-current={activo(e.href) ? "page" : undefined}>
+                        <span class="menu-num">0{i + 1}</span>
+                        {e.texto}
+                    </a>
+                </li>
+            ))}
+        </ol>
+        <p class="menu-nota">Proyecto universitario; no reemplaza la atención profesional.</p>
+    </nav>
+</div>
 
 <script>
-    let ultimoScroll = 0;
-    const cabecera = document.getElementById("cabecera-principal");
-    const botonHamburguesa = document.getElementById("boton-hamburguesa");
-    const menuNavegacion = document.getElementById("menu-navegacion");
-    const enlacesMenu = document.querySelectorAll(".navegacion a");
+    const cabecera = document.getElementById("cabecera");
+    const burger = document.getElementById("burger");
+    const menu = document.getElementById("menu-movil");
 
-    botonHamburguesa?.addEventListener("click", () => {
-        botonHamburguesa.classList.toggle("activo");
-        menuNavegacion?.classList.toggle("abierto");
+    const alScroll = () => cabecera?.classList.toggle("scrolled", window.scrollY > 24);
+    alScroll();
+    window.addEventListener("scroll", alScroll, { passive: true });
+
+    function cerrarMenu() {
+        if (!menu || !burger) return;
+        menu.classList.remove("abierto");
+        burger.setAttribute("aria-expanded", "false");
+        burger.setAttribute("aria-label", "Abrir menú");
+        document.documentElement.classList.remove("sin-scroll");
+        window.setTimeout(() => { if (!menu.classList.contains("abierto")) menu.hidden = true; }, 350);
+    }
+
+    burger?.addEventListener("click", () => {
+        if (!menu) return;
+        const abierto = menu.classList.contains("abierto");
+        if (abierto) return cerrarMenu();
+        menu.hidden = false;
+        requestAnimationFrame(() => menu.classList.add("abierto"));
+        burger.setAttribute("aria-expanded", "true");
+        burger.setAttribute("aria-label", "Cerrar menú");
+        document.documentElement.classList.add("sin-scroll");
     });
 
-    enlacesMenu.forEach((enlace) => {
-        enlace.addEventListener("click", () => {
-            botonHamburguesa?.classList.remove("activo");
-            menuNavegacion?.classList.remove("abierto");
-        });
-    });
-
-    window.addEventListener("scroll", () => {
-        const actualScroll = window.pageYOffset || document.documentElement.scrollTop;
-
-        if (!menuNavegacion?.classList.contains("abierto")) {
-            if (actualScroll > ultimoScroll && actualScroll > 90) {
-                cabecera?.classList.add("oculta");
-            } else {
-                cabecera?.classList.remove("oculta");
-            }
+    menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", cerrarMenu));
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && menu?.classList.contains("abierto")) {
+            cerrarMenu();
+            burger?.focus();
         }
-
-        if (actualScroll > 60) {
-            cabecera?.classList.add("con-fondo-cristal");
-        } else {
-            cabecera?.classList.remove("con-fondo-cristal");
-        }
-
-        ultimoScroll = actualScroll <= 0 ? 0 : actualScroll;
     });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (m) => { if (m.matches) cerrarMenu(); });
 </script>
