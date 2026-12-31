@@ -1,0 +1,15 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: clase = "" } = Astro.props;
+---
+
+<a href="/" class={`logo ${clase}`} aria-label="Espacio Seguro, ir al inicio">
+    <svg class="logo-marca" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <path d="M6 28V15a10 10 0 0 1 20 0v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M11 28v-9.5a5 5 0 0 1 10 0V28" fill="none" stroke="var(--salvia)" stroke-width="2.2" stroke-linecap="round" />
+        <circle cx="16" cy="23.5" r="2.4" fill="var(--terracota)" />
+    </svg>
+    <span class="logo-texto">Espacio<em>Seguro</em></span>
+</a>

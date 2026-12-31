@@ -1,0 +1,69 @@
+---
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/nunito/wght.css";
+import "../styles/estilos.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PanelAyuda from "../components/PanelAyuda.astro";
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+  claseCuerpo?: string;
+}
+
+const {
+  titulo,
+  descripcion = "Espacio Seguro: proyecto académico de la UTP sobre ciberacoso. Autoevaluación orientativa anónima y líneas de ayuda reales en Perú.",
+  claseCuerpo = "",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-PE">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#faf5ef" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <title>{titulo}</title>
+    <script is:inline>
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+            document.documentElement.classList.add("js-reveal");
+        }
+    </script>
+</head>
+<body class={claseCuerpo}>
+    <Header />
+    <main id="contenido" tabindex="-1">
+        <slot />
+    </main>
+    <Footer />
+    <PanelAyuda />
+
+    <script>
+        // Revelados suaves al hacer scroll. Sin movimiento si el usuario lo prefiere.
+        const elementos = document.querySelectorAll<HTMLElement>("[data-reveal]");
+        if (!document.documentElement.classList.contains("js-reveal")) {
+            elementos.forEach((el) => el.classList.add("visto"));
+        } else {
+            const io = new IntersectionObserver(
+                (entradas) => {
+                    entradas.forEach((en) => {
+                        if (en.isIntersecting) {
+                            en.target.classList.add("visto");
+                            io.unobserve(en.target);
+                        }
+                    });
+                },
+                { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
+            );
+            elementos.forEach((el) => io.observe(el));
+        }
+    </script>
+</body>
+</html>

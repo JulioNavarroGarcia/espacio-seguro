@@ -1,0 +1,39 @@
+---
+import LineasAyuda from "./LineasAyuda.astro";
+import FlaskConical from "@lucide/astro/icons/flask-conical";
+
+const filas = [
+  ["Seudónimo", "resumen-nombre"],
+  ["Edad y ciudad", "resumen-edad"],
+  ["Profesional", "resumen-especialista"],
+  ["Contacto preferido", "resumen-canal"],
+  ["Modalidad", "resumen-modalidad"],
+  ["Motivo", "resumen-motivo"],
+  ["Fecha y hora (Perú, UTC-5)", "resumen-horario"],
+];
+---
+
+<div class="tarjeta confirmacion" id="confirmacion-agenda" hidden>
+    <div class="confirmacion-sello" aria-hidden="true"><FlaskConical size={26} stroke-width={1.6} /></div>
+    <p class="etiqueta">Resumen de la simulación</p>
+    <h2 id="titulo-confirmacion" tabindex="-1">Esto es una simulación: no se envió ninguna solicitud.</h2>
+    <p class="form-sub">
+        Así se vería el resumen de una solicitud real. Nadie recibió estos datos y se borran al cerrar o recargar la página.
+    </p>
+
+    <dl class="resumen">
+        {filas.map(([k, id]) => (
+            <div class="resumen-fila">
+                <dt>{k}</dt>
+                <dd id={id}>—</dd>
+            </div>
+        ))}
+    </dl>
+
+    <LineasAyuda variante="compacta" titulo="Si necesitas ayuda real, ahora" />
+
+    <div class="form-acciones">
+        <a href="/" class="boton boton-primario">Volver al inicio</a>
+        <button type="button" class="boton boton-secundario" id="btn-nueva">Hacer otra simulación</button>
+    </div>
+</div>

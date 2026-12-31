@@ -1,0 +1,54 @@
+---
+import LineasAyuda from "./LineasAyuda.astro";
+import X from "@lucide/astro/icons/x";
+import { ALERTAS } from "../data/ayuda";
+---
+
+<dialog class="panel-ayuda" id="panel-ayuda" aria-labelledby="panel-ayuda-titulo">
+    <div class="panel-ayuda-caja">
+        <div class="panel-ayuda-cabeza">
+            <div>
+                <p class="etiqueta">Ayuda real, gratuita</p>
+                <h2 id="panel-ayuda-titulo">Dónde pedir ayuda ahora</h2>
+            </div>
+            <button type="button" class="boton-icono" data-cerrar-ayuda aria-label="Cerrar panel de ayuda">
+                <X size={22} aria-hidden="true" />
+            </button>
+        </div>
+        <p class="panel-ayuda-urgente">{ALERTAS.riesgo}</p>
+        <LineasAyuda variante="compacta" />
+        <p class="panel-ayuda-nota">
+            Este sitio es un proyecto universitario: no brinda atención psicológica real ni atiende emergencias.
+        </p>
+    </div>
+</dialog>
+
+<script>
+    const panel = document.getElementById("panel-ayuda") as HTMLDialogElement | null;
+    let origen: HTMLElement | null = null;
+
+    document.addEventListener("click", (e) => {
+        const t = e.target as HTMLElement;
+        const abrir = t.closest("[data-abrir-ayuda]") as HTMLElement | null;
+        if (abrir && panel) {
+            e.preventDefault();
+            origen = abrir;
+            panel.showModal();
+            document.documentElement.classList.add("sin-scroll");
+            return;
+        }
+        if (t.closest("[data-cerrar-ayuda]") && panel) {
+            panel.close();
+        }
+    });
+
+    panel?.addEventListener("click", (e) => {
+        // Cerrar al hacer clic en el fondo (fuera de la caja).
+        if (e.target === panel) panel.close();
+    });
+
+    panel?.addEventListener("close", () => {
+        document.documentElement.classList.remove("sin-scroll");
+        origen?.focus();
+    });
+</script>

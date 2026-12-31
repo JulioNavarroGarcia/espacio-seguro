@@ -1,0 +1,55 @@
+---
+import Logo from "./Logo.astro";
+import LineasAyuda from "./LineasAyuda.astro";
+import { CONTACTO_EQUIPO, PROYECTO } from "../data/ayuda";
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+    <div class="contenedor">
+        <div class="pie-frase">
+            <p class="pie-cita">
+                Lo que pasa en la pantalla <em>también cuenta.</em>
+                <span>Y pedir ayuda no es exagerar.</span>
+            </p>
+        </div>
+
+        <div class="pie-grid">
+            <div class="pie-col">
+                <Logo class="logo-claro" />
+                <p>
+                    Proyecto académico de estudiantes de la {PROYECTO.universidad} sobre ciberacoso y bienestar digital.
+                </p>
+                <p class="pie-aviso">{PROYECTO.aviso}</p>
+            </div>
+
+            <div class="pie-col">
+                <p class="etiqueta etiqueta-clara">Explorar</p>
+                <ul role="list" class="pie-links">
+                    <li><a href="/test">Autoevaluación orientativa</a></li>
+                    <li><a href="/agenda">Orientación psicológica en línea (simulación académica)</a></li>
+                    <li><a href="/ayuda">Líneas de ayuda</a></li>
+                    <li><a href="/consentimiento">Plantillas de consentimiento y asentimiento</a></li>
+                </ul>
+                <p class="etiqueta etiqueta-clara pie-sep">Contacto del proyecto académico</p>
+                <p class="pie-contacto"><span class="dato-editable">{CONTACTO_EQUIPO}</span></p>
+                <p class="pie-mini">
+                    Este correo es solo para consultas sobre el proyecto universitario. No es una línea de atención
+                    ni de emergencias.
+                </p>
+            </div>
+
+            <div class="pie-col pie-col-lineas">
+                <p class="etiqueta etiqueta-clara">Líneas de ayuda reales</p>
+                <LineasAyuda variante="compacta" oscuro />
+            </div>
+        </div>
+
+        <div class="pie-base">
+            <span>{anio} · Espacio Seguro · Proyecto académico UTP</span>
+            <span>
+                Desarrollo: <a href="https://bysofto.com" target="_blank" rel="noopener noreferrer">BySofto</a>
+            </span>
+        </div>
+    </div>
+</footer>

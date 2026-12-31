@@ -1,0 +1,131 @@
+---
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+const horas = ["8:00 a. m.", "10:00 a. m.", "12:00 p. m.", "3:00 p. m.", "5:00 p. m.", "7:00 p. m."];
+---
+
+<div class="cal-bloque">
+    <div class="campo">
+        <span class="campo-label" id="cal-label">Elige una fecha</span>
+        <div class="cal" aria-labelledby="cal-label">
+            <div class="cal-cabeza">
+                <button type="button" class="boton-icono" id="cal-ant" aria-label="Mes anterior">
+                    <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <strong class="cal-mes" id="cal-mes" aria-live="polite"></strong>
+                <button type="button" class="boton-icono" id="cal-sig" aria-label="Mes siguiente">
+                    <ChevronRight size={20} aria-hidden="true" />
+                </button>
+            </div>
+            <div class="cal-semana" aria-hidden="true">
+                <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+            </div>
+            <div class="cal-dias" id="cal-dias"></div>
+        </div>
+    </div>
+
+    <div class="campo">
+        <span class="campo-label" id="horas-label">Horas disponibles <span class="opcional">· Hora de Perú (UTC-5)</span></span>
+        <div class="cal-horas" role="group" aria-labelledby="horas-label">
+            {horas.map((h) => (
+                <button type="button" class="cal-hora" data-hora={h} aria-pressed="false">{h}</button>
+            ))}
+        </div>
+    </div>
+
+    <input type="hidden" id="fecha-agenda" value="" />
+    <input type="hidden" id="hora-agenda" value="" />
+</div>
+
+<script>
+    const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const etiquetaMes = document.getElementById("cal-mes")!;
+    const grilla = document.getElementById("cal-dias")!;
+    const inputFecha = document.getElementById("fecha-agenda") as HTMLInputElement;
+    const inputHora = document.getElementById("hora-agenda") as HTMLInputElement;
+    const botonesHora = document.querySelectorAll<HTMLButtonElement>(".cal-hora");
+    const btnAnt = document.getElementById("cal-ant") as HTMLButtonElement;
+
+    const hoy = new Date();
+    const hoyInicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    let mesVisible = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    let elegida = "";
+
+    const iso = (a: number, m: number, d: number) => `${a}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+    function limpiarError() {
+        document.getElementById("error-agenda")?.setAttribute("hidden", "");
+    }
+
+    function render() {
+        const a = mesVisible.getFullYear();
+        const m = mesVisible.getMonth();
+        etiquetaMes.textContent = `${meses[m]} ${a}`;
+        btnAnt.disabled = a === hoy.getFullYear() && m === hoy.getMonth();
+        const offset = (new Date(a, m, 1).getDay() + 6) % 7;
+        const dias = new Date(a, m + 1, 0).getDate();
+        const hoyIso = iso(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+        grilla.innerHTML = "";
+        for (let i = 0; i < offset; i++) grilla.appendChild(document.createElement("span"));
+        for (let d = 1; d <= dias; d++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "cal-dia";
+            b.textContent = String(d);
+            const fecha = new Date(a, m, d);
+            const id = iso(a, m, d);
+            b.setAttribute("aria-label", `${d} de ${meses[m]} de ${a}`);
+            if (id === hoyIso) b.classList.add("es-hoy");
+            if (id === elegida) {
+                b.classList.add("activo");
+                b.setAttribute("aria-pressed", "true");
+            }
+            if (fecha < hoyInicio) b.disabled = true;
+            else
+                b.addEventListener("click", () => {
+                    elegida = id;
+                    inputFecha.value = `${d} de ${meses[m]} de ${a}`;
+                    limpiarError();
+                    render();
+                    (grilla.querySelector(".cal-dia.activo") as HTMLButtonElement | null)?.focus();
+                });
+            grilla.appendChild(b);
+        }
+    }
+
+    btnAnt.addEventListener("click", () => {
+        mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() - 1, 1);
+        render();
+    });
+    document.getElementById("cal-sig")?.addEventListener("click", () => {
+        mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 1);
+        render();
+    });
+
+    botonesHora.forEach((b) =>
+        b.addEventListener("click", () => {
+            botonesHora.forEach((x) => {
+                x.classList.remove("activo");
+                x.setAttribute("aria-pressed", "false");
+            });
+            b.classList.add("activo");
+            b.setAttribute("aria-pressed", "true");
+            inputHora.value = b.dataset.hora || "";
+            limpiarError();
+        })
+    );
+
+    (window as any).resetearCalendarioAgenda = () => {
+        elegida = "";
+        mesVisible = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+        inputFecha.value = "";
+        inputHora.value = "";
+        botonesHora.forEach((x) => {
+            x.classList.remove("activo");
+            x.setAttribute("aria-pressed", "false");
+        });
+        render();
+    };
+
+    render();
+</script>

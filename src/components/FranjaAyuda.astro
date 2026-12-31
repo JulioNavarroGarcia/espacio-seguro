@@ -1,0 +1,29 @@
+---
+import LineasAyuda from "./LineasAyuda.astro";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+interface Props {
+  verMas?: boolean;
+}
+const { verMas = true } = Astro.props;
+---
+
+<section class="franja-ayuda" aria-labelledby="franja-ayuda-titulo">
+    <div class="contenedor franja-ayuda-grid">
+        <div class="franja-ayuda-texto" data-reveal>
+            <p class="etiqueta etiqueta-clara">Líneas reales, gratuitas</p>
+            <h2 id="franja-ayuda-titulo">¿Necesitas ayuda <em>ahora?</em></h2>
+            <p>
+                Si algo en internet te está haciendo daño, no tienes que esperar a terminar ningún test. Estas líneas
+                son del Estado peruano y atienden gratis.
+            </p>
+            {verMas && (
+                <a href="/ayuda" class="enlace-flecha enlace-flecha-claro">
+                    Qué hacer en cada caso <ArrowRight size={18} aria-hidden="true" />
+                </a>
+            )}
+        </div>
+        <div data-reveal style="--retraso:120ms">
+            <LineasAyuda variante="completa" oscuro />
+        </div>
+    </div>
+</section>

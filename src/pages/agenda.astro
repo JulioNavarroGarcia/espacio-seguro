@@ -1,0 +1,172 @@
+---
+import LayoutAgenda from "../layouts/LayoutAgenda.astro";
+import FichaAcogidaAgenda from "../components/FichaAcogidaAgenda.astro";
+import CalendarioAgenda from "../components/CalendarioAgenda.astro";
+import ConsentimientoAgenda from "../components/ConsentimientoAgenda.astro";
+import ConfirmacionAgenda from "../components/ConfirmacionAgenda.astro";
+import LineasAyuda from "../components/LineasAyuda.astro";
+import { MENSAJES } from "../data/ayuda";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+---
+
+<LayoutAgenda titulo="Orientación psicológica en línea (simulación académica) | Espacio Seguro">
+    <form id="form-agenda" novalidate autocomplete="off">
+        <!-- Paso 1 -->
+        <div class="tarjeta" id="paso1">
+            <div class="form-bloque">
+                <div class="form-cabeza">
+                    <p class="etiqueta">Paso 1 de 2 · Primer contacto</p>
+                    <h2 id="titulo-paso1" tabindex="-1">Antes de empezar, cuéntanos un poco</h2>
+                    <p class="form-sub">
+                        Usa un seudónimo o tus iniciales: no escribas tu nombre real.
+                    </p>
+                </div>
+
+                <div class="campos-2">
+                    <div class="campo">
+                        <label for="nombre-agenda">Seudónimo</label>
+                        <input type="text" id="nombre-agenda" maxlength="30" placeholder="Ej. Alex o M. R." />
+                    </div>
+                    <div class="campo">
+                        <label for="edad-agenda">¿Qué edad tienes?</label>
+                        <input type="number" id="edad-agenda" inputmode="numeric" min="1" max="99" placeholder="Ej. 16" />
+                    </div>
+                    <div class="campo campo-ancho">
+                        <label for="ciudad-agenda">Ciudad o región <span class="opcional">(opcional)</span></label>
+                        <input type="text" id="ciudad-agenda" maxlength="40" placeholder="Ej. Lima, Arequipa, Trujillo" />
+                    </div>
+                </div>
+
+                <p class="error-form" id="error-paso1" role="alert" hidden></p>
+
+                <div class="form-acciones">
+                    <a href="/test" class="boton boton-secundario"><ArrowLeft size={18} aria-hidden="true" /> Ir a la autoevaluación</a>
+                    <button type="button" class="boton boton-primario" id="btn-continuar">
+                        Continuar <ArrowRight size={18} aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menor de 12 -->
+        <div class="tarjeta" id="paso-menor12" hidden>
+            <div class="form-bloque">
+                <h2 id="titulo-menor12" tabindex="-1">Gracias por querer participar</h2>
+                <p class="etapa-mensaje-texto">{MENSAJES.menor12}</p>
+                <LineasAyuda variante="compacta" titulo="Líneas de ayuda" />
+                <div class="form-acciones">
+                    <a href="/" class="boton boton-primario">Volver al inicio</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="tarjeta" id="paso2" hidden>
+            <FichaAcogidaAgenda />
+            <CalendarioAgenda />
+            <ConsentimientoAgenda />
+        </div>
+    </form>
+
+    <ConfirmacionAgenda />
+</LayoutAgenda>
+
+<script>
+    const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const form = document.getElementById("form-agenda") as HTMLFormElement;
+    const paso1 = document.getElementById("paso1")!;
+    const paso2 = document.getElementById("paso2")!;
+    const pasoMenor12 = document.getElementById("paso-menor12")!;
+    const confirmacion = document.getElementById("confirmacion-agenda")!;
+    const error1 = document.getElementById("error-paso1")!;
+    const error2 = document.getElementById("error-agenda")!;
+    const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value || "").trim();
+
+    function ir(destino: HTMLElement, foco: string) {
+        [paso1, paso2, pasoMenor12, confirmacion].forEach((el) => (el.hidden = el !== destino));
+        form.hidden = destino === confirmacion;
+        destino.classList.remove("entra");
+        void destino.offsetWidth;
+        destino.classList.add("entra");
+        const y = destino.getBoundingClientRect().top + window.scrollY - 110;
+        window.scrollTo({ top: Math.max(0, y), behavior: reducir ? "auto" : "smooth" });
+        document.getElementById(foco)?.focus({ preventScroll: true });
+    }
+
+    function error(el: HTMLElement, msg: string) {
+        el.textContent = msg;
+        el.hidden = false;
+    }
+
+    document.getElementById("btn-continuar")?.addEventListener("click", () => {
+        const nombre = val("nombre-agenda");
+        const edad = Number(val("edad-agenda"));
+        if (!nombre) return error(error1, "Escribe un seudónimo o tus iniciales para continuar.");
+        if (!edad || edad < 1 || edad > 99) return error(error1, "Escribe una edad válida para continuar.");
+        error1.hidden = true;
+
+        if (edad < 12) return ir(pasoMenor12, "titulo-menor12");
+
+        const esMenor = edad < 18;
+        document.getElementById("bloque-menor-edad")!.hidden = !esMenor;
+        document.getElementById("termino-menor")!.hidden = !esMenor;
+        document.getElementById("saludo-ficha")!.textContent = `Hola, ${nombre}. Elige cómo te gustaría que fuera la orientación.`;
+        ir(paso2, "titulo-paso2");
+    });
+
+    document.getElementById("btn-volver-paso1")?.addEventListener("click", () => ir(paso1, "titulo-paso1"));
+
+    // Motivo de amenazas / extorsión / contenido íntimo: mostrar alerta de denuncia.
+    const motivo = document.getElementById("motivo-agenda") as HTMLSelectElement;
+    const alertaDenuncia = document.getElementById("alerta-denuncia")!;
+    motivo.addEventListener("change", () => {
+        const mostrar = motivo.value === motivo.dataset.motivoDenuncia;
+        alertaDenuncia.hidden = !mostrar;
+        if (mostrar) alertaDenuncia.setAttribute("role", "alert");
+        else alertaDenuncia.removeAttribute("role");
+    });
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!val("fecha-agenda")) return error(error2, "Elige una fecha en el calendario.");
+        if (!val("hora-agenda")) return error(error2, "Elige una de las horas disponibles.");
+        if (!(document.getElementById("check-agenda") as HTMLInputElement).checked)
+            return error(error2, "Marca la casilla para confirmar que entiendes que es una simulación.");
+        error2.hidden = true;
+
+        const set = (id: string, t: string) => (document.getElementById(id)!.textContent = t);
+        set("resumen-nombre", val("nombre-agenda"));
+        set("resumen-edad", `${val("edad-agenda")} años · ${val("ciudad-agenda") || "Ciudad no indicada"}`);
+        set("resumen-especialista", val("especialista-agenda"));
+        set("resumen-canal", val("canal-agenda"));
+        set("resumen-modalidad", val("modalidad-agenda"));
+        set("resumen-motivo", val("motivo-agenda"));
+        set("resumen-horario", `${val("fecha-agenda")}, ${val("hora-agenda")}`);
+        ir(confirmacion, "titulo-confirmacion");
+    });
+
+    function limpiar() {
+        form.reset();
+        (window as any).resetearCalendarioAgenda?.();
+        alertaDenuncia.hidden = true;
+        error1.hidden = true;
+        error2.hidden = true;
+        confirmacion.querySelectorAll("dd").forEach((dd) => (dd.textContent = "—"));
+    }
+
+    document.getElementById("btn-nueva")?.addEventListener("click", () => {
+        limpiar();
+        ir(paso1, "titulo-paso1");
+    });
+
+    window.addEventListener("pagehide", limpiar);
+    window.addEventListener("pageshow", (e) => {
+        if (e.persisted) {
+            limpiar();
+            [paso2, pasoMenor12, confirmacion].forEach((el) => (el.hidden = true));
+            paso1.hidden = false;
+            form.hidden = false;
+        }
+    });
+</script>

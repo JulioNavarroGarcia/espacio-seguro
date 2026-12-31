@@ -1,0 +1,200 @@
+---
+/**
+ * Plantilla formal de Consentimiento informado (18+) y Asentimiento informado (12-17).
+ * Textos revisados: no cambiar el sentido. Solo maquetación.
+ */
+import LineasAyuda from "./LineasAyuda.astro";
+import Logo from "./Logo.astro";
+import { CONTACTO_EQUIPO, CORREO_DOCENTE, PROYECTO } from "../data/ayuda";
+
+interface Props {
+  tipo: "adulto" | "menor";
+  modo?: "interactivo" | "plantilla";
+}
+const { tipo, modo = "interactivo" } = Astro.props;
+const interactivo = modo === "interactivo";
+const p = tipo === "adulto" ? "ci" : "ai";
+
+const adulto = {
+  titulo: "Consentimiento informado",
+  subtitulo: "Para personas de 18 años o más",
+  intro: null as string | null,
+  secciones: [
+    {
+      h: "¿Qué es esto?",
+      t: "Espacio Seguro es un proyecto académico de estudiantes de la Universidad Tecnológica del Perú (UTP). Te invitamos a responder una autoevaluación breve sobre situaciones de ciberacoso y cómo te afectan.",
+    },
+    {
+      h: "¿Qué tendrás que hacer?",
+      t: "Responder 12 preguntas eligiendo la opción que mejor te describa. Toma unos 3 a 5 minutos. Al final verás un resultado orientativo y sugerencias.",
+    },
+    {
+      h: "Participación voluntaria",
+      t: "Tú decides si participas. Puedes detenerte o cerrar la página en cualquier momento, sin dar explicaciones y sin ninguna consecuencia.",
+    },
+    {
+      h: "Anonimato y datos",
+      t: "No pedimos nombre, correo ni ningún dato que te identifique. Tus respuestas se procesan solo en tu navegador: no se guardan, no se envían a ningún servidor y nadie del equipo puede verlas. Se borran al cerrar o recargar la página. Como cualquier sitio web, el alojamiento puede registrar técnicamente la visita (no tus respuestas). Si usas un equipo compartido, cierra la pestaña al terminar.",
+    },
+    {
+      h: "Posibles molestias",
+      t: "Algunas preguntas pueden recordarte situaciones incómodas o tristes. Si te sientes mal, puedes detenerte y buscar apoyo en las líneas de abajo.",
+    },
+    {
+      h: "Posibles beneficios",
+      t: "Puede ayudarte a reconocer cómo te sientes y saber dónde pedir ayuda. No hay pago ni compensación.",
+    },
+    {
+      h: "Esto no es un diagnóstico",
+      t: "Es un cuestionario orientativo, no una prueba psicológica validada, y no reemplaza la evaluación de un profesional. Este sitio no brinda atención psicológica real ni atiende emergencias.",
+    },
+  ],
+  casillas: [
+    "He leído y entendido esta información.",
+    "Tengo 18 años o más y acepto participar voluntariamente.",
+  ],
+  aceptar: "Acepto y quiero empezar",
+  rechazar: "No deseo participar",
+};
+
+const menor = {
+  titulo: "Asentimiento informado: ¿quieres participar?",
+  subtitulo: "Para personas de 12 a 17 años",
+  intro:
+    "Hola. Somos estudiantes de la Universidad Tecnológica del Perú (UTP) y hicimos esta página como trabajo de clase. Queremos saber cómo te hacen sentir las cosas que pasan en internet: chats, redes sociales o juegos en línea.",
+  secciones: [
+    {
+      h: "¿Qué vas a hacer?",
+      t: "Responder 12 preguntas cortas eligiendo la opción que más se parece a lo que te pasa. Unos 3 a 5 minutos.",
+    },
+    {
+      h: "Tú decides",
+      t: "Nadie te puede obligar. Si empiezas y quieres parar, puedes cerrar la página cuando quieras. No pasa nada y nadie se va a molestar contigo.",
+    },
+    {
+      h: "Nadie sabrá tus respuestas",
+      t: "No te pedimos tu nombre. Tus respuestas no se guardan ni se envían a nadie: ni a nosotros, ni a tu colegio, ni a tus padres. Se borran cuando cierras la página. Si el celular o la computadora la usa más gente, cierra la página al terminar.",
+    },
+    {
+      h: "Puede que te sientas incómodo/a",
+      t: "Algunas preguntas pueden hacerte recordar cosas tristes. Si pasa, puedes parar y hablar con un adulto de confianza (mamá, papá, apoderado, tutor/a o psicólogo/a del colegio) o llamar gratis a las líneas de abajo.",
+    },
+    {
+      h: "¿Para qué te sirve?",
+      t: "Para pensar un momento en cómo estás y saber a quién pedir ayuda.",
+    },
+    {
+      h: "No es un examen ni un diagnóstico",
+      t: "No hay respuestas buenas ni malas. El resultado es solo una guía.",
+    },
+    {
+      h: "Tu familia también tiene que saberlo",
+      t: "Como eres menor de edad, tu papá, mamá o apoderado debe estar de acuerdo. Cuéntales antes de empezar o hazlo junto a ellos.",
+    },
+  ],
+  casillas: [
+    "Entendí lo que voy a hacer y sé que puedo parar cuando quiera.",
+    "Quiero participar.",
+    "Mi papá, mamá o apoderado sabe que voy a hacer esta actividad y está de acuerdo.",
+  ],
+  aceptar: "Sí, quiero empezar",
+  rechazar: "No, gracias",
+};
+
+const d = tipo === "adulto" ? adulto : menor;
+const nLineas = d.secciones.length + (tipo === "adulto" ? 2 : 1);
+---
+
+<article class:list={["documento", `documento-${tipo}`, { "documento-plantilla": !interactivo }]} aria-labelledby={`${p}-titulo`} data-documento={tipo}>
+    <header class="doc-membrete">
+        <Logo class="logo-doc" />
+        <div class="doc-membrete-datos">
+            <span>Proyecto académico · {PROYECTO.universidad}</span>
+            <span>
+                Fecha: <span class="doc-fecha" data-fecha-hoy>____ / ____ / ________</span>
+            </span>
+        </div>
+    </header>
+
+    <div class="doc-titulo">
+        <p class="etiqueta">{d.subtitulo}</p>
+        <h2 id={`${p}-titulo`}>{d.titulo}</h2>
+    </div>
+
+    {d.intro && <p class="doc-intro">{d.intro}</p>}
+
+    <ol class="doc-secciones" role="list">
+        {d.secciones.map((s, i) => (
+            <li class="doc-seccion">
+                <span class="doc-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                    <h3>{s.h}</h3>
+                    <p>{s.t}</p>
+                </div>
+            </li>
+        ))}
+        {tipo === "adulto" && (
+            <li class="doc-seccion">
+                <span class="doc-num" aria-hidden="true">{String(d.secciones.length + 1).padStart(2, "0")}</span>
+                <div>
+                    <h3>Contacto</h3>
+                    <p><span class="dato-editable">{CONTACTO_EQUIPO}</span></p>
+                </div>
+            </li>
+        )}
+        <li class="doc-seccion doc-seccion-lineas">
+            <span class="doc-num" aria-hidden="true">{String(nLineas).padStart(2, "0")}</span>
+            <div>
+                <h3>Líneas de ayuda</h3>
+                <LineasAyuda variante="compacta" />
+            </div>
+        </li>
+    </ol>
+
+    {tipo === "menor" && (
+        <aside class="doc-nota-padres" aria-labelledby={`${p}-nota`}>
+            <h3 id={`${p}-nota`}>Nota para padre, madre o apoderado</h3>
+            <p>
+                Este cuestionario es parte de un proyecto académico de la UTP. No recoge nombres ni guarda respuestas.
+                Si su hijo/a participa en el marco de una investigación del curso, se le pedirá además firmar un
+                consentimiento informado para padres. Dudas: <span class="dato-editable">{CORREO_DOCENTE}</span>.
+            </p>
+        </aside>
+    )}
+
+    <fieldset class="doc-casillas">
+        <legend>{interactivo ? "Marca todas las casillas para continuar" : "Casillas de aceptación"}</legend>
+        {d.casillas.map((c, i) => (
+            <label class="casilla">
+                {interactivo ? (
+                    <input type="checkbox" data-casilla id={`${p}-c${i}`} />
+                ) : (
+                    <input type="checkbox" disabled />
+                )}
+                <span class="casilla-caja" aria-hidden="true">
+                    <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <span>{c}</span>
+            </label>
+        ))}
+    </fieldset>
+
+    {interactivo ? (
+        <div class="doc-acciones">
+            <button type="button" class="boton boton-primario" data-aceptar disabled aria-describedby={`${p}-estado`}>
+                {d.aceptar}
+            </button>
+            <button type="button" class="boton boton-secundario" data-rechazar>{d.rechazar}</button>
+            <p class="doc-estado" id={`${p}-estado`} aria-live="polite">Marca todas las casillas para activar el botón.</p>
+        </div>
+    ) : (
+        <div class="doc-firma">
+            <span>Botones en el sitio: «{d.aceptar}» / «{d.rechazar}»</span>
+        </div>
+    )}
+</article>
+
+<script>
+    const hoy = new Date().toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    document.querySelectorAll("[data-fecha-hoy]").forEach((el) => (el.textContent = hoy));
+</script>

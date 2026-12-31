@@ -1,0 +1,56 @@
+---
+import LayoutBase from "../layouts/LayoutBase.astro";
+import PageHero from "../components/PageHero.astro";
+import LineasAyuda from "../components/LineasAyuda.astro";
+import { ALERTAS, PROYECTO } from "../data/ayuda";
+import HeartPulse from "@lucide/astro/icons/heart-pulse";
+import Scale from "@lucide/astro/icons/scale";
+import School from "@lucide/astro/icons/school";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+---
+
+<LayoutBase titulo="Líneas de ayuda | Espacio Seguro" descripcion="Líneas de ayuda gratuitas en Perú: salud mental (113), violencia (100), SíseVe, emergencias 105 y 106, y ciberdelitos.">
+    <PageHero
+        etiqueta="Líneas de ayuda"
+        titulo="Dónde pedir ayuda,"
+        enfasis="de verdad."
+        intro="Teléfonos y canales oficiales del Perú. Son gratuitos y no necesitas haber hecho la autoevaluación para usarlos."
+        compacto
+    />
+
+    <section class="seccion seccion-pegada">
+        <div class="contenedor">
+            <div data-reveal>
+                <LineasAyuda variante="completa" />
+            </div>
+
+            <div class="casos">
+                <article class="caso caso-urgente" data-reveal>
+                    <span class="caso-icono"><HeartPulse size={22} stroke-width={1.6} aria-hidden="true" /></span>
+                    <h2>Si piensas en hacerte daño o estás en peligro</h2>
+                    <p>{ALERTAS.riesgo}</p>
+                </article>
+                <article class="caso" data-reveal style="--retraso:90ms">
+                    <span class="caso-icono"><Scale size={22} stroke-width={1.6} aria-hidden="true" /></span>
+                    <h2>Si te amenazan o difunden fotos íntimas</h2>
+                    <p>{ALERTAS.amenaza}</p>
+                </article>
+                <article class="caso" data-reveal style="--retraso:180ms">
+                    <span class="caso-icono"><School size={22} stroke-width={1.6} aria-hidden="true" /></span>
+                    <h2>Si ocurre entre compañeros del colegio</h2>
+                    <p>
+                        Tú, tu familia o un testigo pueden reportarlo de forma confidencial en SíseVe. Antes de
+                        bloquear, guarda capturas con fecha, hora y nombre del perfil.
+                    </p>
+                </article>
+            </div>
+
+            <p class="nota-proyecto" data-reveal>
+                {PROYECTO.aviso} Este sitio no brinda atención psicológica real ni atiende emergencias.
+            </p>
+            <div class="centro" data-reveal>
+                <a href="/test" class="enlace-flecha">Hacer la autoevaluación orientativa <ArrowRight size={18} aria-hidden="true" /></a>
+            </div>
+        </div>
+    </section>
+</LayoutBase>
